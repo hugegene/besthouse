@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BestHouse model export</title>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Builds the house with full-height walls and hands it back as a binary glTF (.glb) file.
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { buildHouseScene } from './houseScene.js';
+
+try {
+  const { house } = await (await fetch('/__besthouse/data.json')).json();
+  const height = house.levels[0].ceilingHeight ?? 2.6;
+  const built = buildHouseScene(house, { wallHeight: height });
+  const buffer = await new GLTFExporter().parseAsync(built.group, { binary: true });
+  const bytes = new Uint8Array(buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  window.glbBase64 = btoa(text);
+} catch (err) {
+  window.exportError = String(err && err.stack ? err.stack : err);
+}
+</script>
+</body>
+</html>

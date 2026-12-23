@@ -1,0 +1,90 @@
+# Reading a 3D model into `house.json`
+
+Read `house-format.md` first.
+
+## 1. Run the importer
+
+```bash
+node "<skill folder>/scripts/import.mjs" <model file> --out besthouse-out/import
+```
+
+It reads `.glb .gltf .obj .fbx .dae .stl .ply .3ds` and writes three files:
+
+| File | What it holds |
+|---|---|
+| `import-report.json` | Size in meters, the guessed unit and "up" axis, warnings, the named objects with plan position and size, and two horizontal cuts through the model as line pieces. |
+| `import-top.png` | The model seen from above with everything above 2 m cut away, on a 1 m grid with coordinates. Taller things are shaded darker, so furniture shows even in a model without colours. |
+| `import-plan.png` | The two cuts drawn as a plan: thick orange lines at 0.3 m above the floor, thinner dark lines at 1.2 m drawn over them. |
+
+Plan coordinates in all three: meters, (0, 0) at the lower-left corner of the model seen
+from above, x to the right, y up the page. Use the same coordinates in `house.json`.
+
+## 2. Sanity checks before reading anything else
+
+Look at the printed summary and at `import-top.png`.
+
+- **Size**: a home is usually 5 to 25 m across and 2.4 to 3.5 m tall per storey. If the size
+  is absurd, the unit guess was wrong: run again with `--scale` (meters per file unit:
+  `0.001` millimeters, `0.01` centimeters, `0.0254` inches, `0.3048` feet, `1` meters).
+- **Up axis**: if the picture shows the home from the side (a tall thin shape, or
+  furniture seen in profile), run again with `--up z` or `--up y`.
+- **Several storeys**: if the model is taller than about 4.5 m the report warns. Run again
+  with `--floor <meters above the lowest point>` to cut the storey you want. One storey
+  is simulated: choose the main living storey and tell the person.
+- **A site model** (garden, street, neighbours): only the home itself goes into `house.json`.
+
+## 3. Read the walls from the cuts
+
+In `import-plan.png`:
+
+- A **wall** shows as **two parallel dark lines with orange edges** a wall-thickness apart
+  (0.1 to 0.3 m): it exists at both heights. Use the **middle** between the two lines as
+  the room edge.
+- A **gap in both colours** is a door or an opening. Its width is the gap. Whether it has
+  a leaf cannot always be seen: use `door` for gaps up to 1.2 m between rooms and
+  `opening` for wider ones, unless the top picture shows a door leaf. The top picture
+  shows the wall above a door as a dark bar across the gap; an opening that runs to the
+  ceiling has no bar.
+- A stretch of wall that is **orange only** (often with one or two thin dark lines of glass
+  between) is a **window**: there is wall under it at 0.3 m but none at 1.2 m. Width =
+  the length of the orange-only stretch. A window that starts at the floor shows as thin
+  dark glass lines in a gap. For sill and head heights use the defaults unless object
+  names or sizes say otherwise.
+- Closed **orange-only** shapes inside rooms are low furniture (beds, sofas, toilets).
+  Shapes in both colours are tall furniture (wardrobes, refrigerators).
+
+The exact line pieces are in `cutLow` and `cutHigh` in the report (each piece is
+`[[x1, y1], [x2, y2]]`, longest first) when you need precise numbers.
+
+## 4. Find the furniture
+
+`objects` in the report lists named parts: `name`, `at` (middle, on the plan), `size`
+(width and depth on the plan), `bottom` and `top` (heights above the floor). Match names
+such as "Bed", "WC", "Toilet", "Sofa", "Fridge", "Hob", "Washer", "AC" to fixture types.
+Models from different programs name things differently or not at all; when names do not
+help, use the top picture and typical sizes (see the table in `house-format.md`).
+
+For `rotation`: the front of a fixture usually faces away from the wall it stands against.
+
+## 5. Write `house.json`, draw it, compare
+
+Follow steps 2 to 6 of `reading-plans.md` (rooms from wall middles, doors, windows,
+fixtures, north, preview). Compare your preview with `import-top.png`: both use the same
+grid, so each room corner, door and piece of furniture should sit at the same coordinates.
+
+The outer walls of a yard or balcony are half height with no windows unless the model shows
+full walls there: then add `"walls": "full"` to that room and list its windows.
+
+A 3D model almost never says where north is or which storey the home is on: ask. Without an
+answer about north, leave `north` out: the side with the most window is taken to face north.
+
+## Honest limits
+
+- Tested with `.glb`, `.obj`, `.stl` and `.ply` files. The other formats (`.gltf`, `.fbx`,
+  `.dae`, `.3ds`) are read by the same library but have not been tried; if one fails, say
+  so and ask for a `.glb` export or a plan picture.
+- `.stl` and `.ply` files hold one nameless shape, so the `objects` list is empty: read the
+  furniture from the two pictures.
+- Compressed glTF files (Draco or Meshopt) and textures that fail to load are not handled;
+  shapes still load when only textures are missing.
+- Curved walls appear as many short pieces; draw them as a few straight edges.

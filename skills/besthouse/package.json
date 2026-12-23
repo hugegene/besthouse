@@ -1,0 +1,11 @@
+{
+  "name": "besthouse-skill",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Libraries the BestHouse skill needs when its folder is used on its own.",
+  "dependencies": {
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "besthouse/1",
+  "units": "meters",
+  "name": "Demo flat: everything is borderline",
+  "north": 0,
+  "storey": 5,
+  "entrance": "front",
+  "levels": [
+    {
+      "id": "main",
+      "ceilingHeight": 2.6,
+      "rooms": [
+        {"id": "living", "type": "living", "outline": [[0, 0], [6.5, 0], [6.5, 4.5], [0, 4.5]]},
+        {"id": "kitchen", "type": "kitchen", "outline": [[6.5, 0], [10, 0], [10, 4.5], [6.5, 4.5]]},
+        {"id": "hall", "type": "corridor", "outline": [[3.6, 4.5], [6, 4.5], [6, 5.35], [3.6, 5.35]]},
+        {"id": "bed1", "type": "bedroom", "outline": [[0, 4.5], [3.6, 4.5], [3.6, 8], [0, 8]]},
+        {"id": "bath1", "type": "bathroom", "outline": [[3.6, 5.35], [6, 5.35], [6, 8], [3.6, 8]]},
+        {"id": "bed2", "type": "bedroom", "outline": [[6, 4.5], [10, 4.5], [10, 8], [6, 8]]}
+      ],
+      "doors": [
+        {"id": "front", "between": ["living", "outside"], "at": [5.0, 0], "width": 1.1, "height": 2.0},
+        {"id": "hall_opening", "kind": "opening", "between": ["living", "hall"], "at": [4.8, 4.5], "width": 0.75, "height": 2.4},
+        {"id": "bed1_door", "between": ["bed1", "hall"], "at": [3.6, 4.925], "width": 0.8, "height": 2.0},
+        {"id": "bed2_door", "between": ["hall", "bed2"], "at": [6, 4.925], "width": 0.8, "height": 2.0},
+        {"id": "kitchen_door", "between": ["living", "kitchen"], "at": [6.5, 2.0], "width": 0.8, "height": 2.0},
+        {"id": "bath_door", "between": ["bed2", "bath1"], "at": [6, 6.8], "width": 0.8, "height": 2.0}
+      ],
+      "windows": [
+        {"room": "living", "at": [0, 2.2], "width": 2.0, "sill": 0.9, "head": 2.1, "shaded": false},
+        {"room": "bed1", "at": [1.8, 8], "width": 1.5, "sill": 0.9, "head": 2.1, "shaded": false},
+        {"room": "bed2", "at": [8.0, 8], "width": 1.5, "sill": 0.9, "head": 2.1, "shaded": false},
+        {"room": "kitchen", "at": [8.5, 0], "width": 1.2, "sill": 1.1, "head": 2.1, "shaded": false},
+        {"room": "bath1", "at": [4.8, 8], "width": 0.6, "sill": 1.5, "head": 2.1, "shaded": false}
+      ],
+      "fixtures": [
+        {"type": "bed", "room": "bed1", "at": [1.3, 6.95], "rotation": 0},
+        {"type": "wardrobe", "room": "bed1", "at": [3.25, 6.6], "rotation": 270},
+        {"type": "bed", "room": "bed2", "at": [8.7, 6.95], "rotation": 0},
+        {"type": "sofa", "room": "living", "at": [2.4, 4.02], "rotation": 0},
+        {"type": "tv", "room": "living", "at": [1.8, 0.2], "rotation": 180},
+        {"type": "dining_table", "room": "living", "at": [3.4, 2.2], "rotation": 0},
+        {"type": "toilet", "room": "bath1", "at": [4.0, 7.645], "rotation": 0},
+        {"type": "shower", "room": "bath1", "at": [5.5, 7.5], "rotation": 0},
+        {"type": "sink", "room": "bath1", "at": [4.2, 5.569999999999999], "rotation": 180},
+        {"type": "refrigerator", "room": "kitchen", "at": [9.3, 4.09], "rotation": 0},
+        {"type": "stove", "room": "kitchen", "at": [8.0, 0.33], "rotation": 180},
+        {"type": "kitchen_sink", "room": "kitchen", "at": [9.0, 0.33], "rotation": 180},
+        {"type": "washing_machine", "room": "kitchen", "at": [6.85, 3.0], "rotation": 90},
+        {"type": "drying_rack", "room": "living", "at": [1.0, 1.2], "rotation": 0},
+        {"type": "aircon_outdoor_unit", "room": "outside", "at": [-0.3, 3.65], "rotation": 270, "mount": "ledge", "railing": true}
+      ]
+    }
+  ]
+}

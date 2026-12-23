@@ -1,0 +1,18 @@
+# What is NOT sent to Google when the website is deployed: everything except the website itself.
+*
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!web/
+!web/**
+web/data/
+web/data/**
+!skills/
+!skills/besthouse/
+!skills/besthouse/lib/
+!skills/besthouse/lib/schema/
+!skills/besthouse/lib/schema/**
+!simulation/
+!simulation/**
+*-submission.json

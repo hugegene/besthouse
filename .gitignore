@@ -1,0 +1,11 @@
+node_modules/
+out/
+web/data/
+*-submission.json
+
+# Kept on this computer only.
+PLAN.md
+/*.png
+besthouse-out/
+.env*
+*.db

@@ -1,0 +1,231 @@
+{
+ "indexes": [
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "bedroom_group",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "kind",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "origin",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "bedroom_group",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "kind",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "homes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "public",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "rules_version",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "origin",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "total",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "created_at",
+     "order": "ASCENDING"
+    }
+   ]
+  }
+ ],
+ "fieldOverrides": [
+  {
+   "collectionGroup": "homes",
+   "fieldPath": "house_json",
+   "indexes": []
+  },
+  {
+   "collectionGroup": "homes",
+   "fieldPath": "result_json",
+   "indexes": []
+  },
+  {
+   "collectionGroup": "homes",
+   "fieldPath": "videos",
+   "indexes": []
+  },
+  {
+   "collectionGroup": "homes",
+   "fieldPath": "past_totals",
+   "indexes": []
+  },
+  {
+   "collectionGroup": "homes",
+   "fieldPath": "edit_key_hash",
+   "indexes": []
+  }
+ ]
+}
