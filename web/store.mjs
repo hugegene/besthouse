@@ -34,7 +34,7 @@ export function openStore(file) {
       origin TEXT NOT NULL,             -- 'real' or 'concept'
       bedrooms INTEGER NOT NULL,
       area REAL NOT NULL,
-      listed INTEGER NOT NULL,          -- 1: shown on the leaderboard (the sender chose this)
+      listed INTEGER NOT NULL,          -- 1: shown on the leaderboard (the default for a scored home)
       hidden INTEGER NOT NULL DEFAULT 0,-- 1: taken down by the website's keeper
       edit_key_hash TEXT NOT NULL       -- lets the sender add a video or remove the home
     );

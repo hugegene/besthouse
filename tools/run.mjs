@@ -36,7 +36,7 @@ const steps = [
   ['Checking the house and drawing the plan', '../skills/besthouse/scripts/preview.mjs', [houseFile, '--out', path.join(outDir, `${name}-preview.png`)]],
   ['Scoring', 'score.mjs', [houseFile, '--json', path.join(outDir, `${name}-score.json`)]],
   ['Rendering the video (this is the slow step)', 'render.mjs', [houseFile, '--out', path.join(outDir, `${name}.mp4`), ...gpu, ...look]],
-  ['Building the 3D model', 'build.mjs', [houseFile, '--out', path.join(outDir, `${name}.glb`)]],
+  ['Building the 3D model', '../skills/besthouse/scripts/model.mjs', [houseFile, '--out', path.join(outDir, `${name}.glb`)]],
 ];
 for (const [label, script, args] of steps) {
   console.log(`\n== ${label}`);

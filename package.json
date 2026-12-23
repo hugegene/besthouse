@@ -1,6 +1,6 @@
 {
   "name": "besthouse",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Turns a house layout into a funny scored video of everyday scenarios.",
@@ -9,14 +9,13 @@
     "check": "node skills/besthouse/scripts/check.mjs",
     "score": "node tools/score.mjs",
     "render": "node tools/render.mjs",
-    "build-model": "node tools/build.mjs",
+    "build-model": "node skills/besthouse/scripts/model.mjs",
     "preview": "node skills/besthouse/scripts/preview.mjs",
     "import-model": "node skills/besthouse/scripts/import.mjs",
     "besthouse": "node tools/run.mjs",
     "website": "node --disable-warning=ExperimentalWarning web/server.mjs",
     "website-admin": "node --disable-warning=ExperimentalWarning web/admin.mjs",
-    "submit": "node skills/besthouse/scripts/submit.mjs",
-    "export-plugin": "node tools/export-plugin.mjs"
+    "submit": "node skills/besthouse/scripts/submit.mjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",

@@ -1,16 +1,59 @@
 # BestHouse
 
-A plugin for Claude Code and a website. The plugin reads a home's floor plan or 3D model with the
-person's own Claude; the website puts the home through ten everyday scenarios, each ending GOOD,
-BARELY or FAIL, scores it out of 1000 and plays it as a cartoon that can be saved as a video.
+Give Claude a floor plan and find out whether the home survives a normal day. BestHouse is a plugin
+for Claude Code and a [website](https://besthouse-888697555472.asia-southeast1.run.app). The plugin
+reads a floor plan or 3D model with your own Claude; the website puts the home through ten everyday
+scenarios, each ending GOOD, BARELY or FAIL, scores it out of 1000, and plays it as a cartoon you
+can save as a video.
 
-| Folder | What it is | Who gets it |
+```
+ your computer                                    BestHouse website
++-------------+  1. Claude   +--------------+  2. layout only  +---------------------+
+| floor plan  | -----------> | house.json   | ---------------> | score, leaderboard, |
+| or 3D model |    reads it  | (layout) and | <--------------- | page with cartoon   |
++-------------+              | 3D model     |  3. page address +---------------------+
+                             | file (.glb)  |                            |
+                             +--------------+    4. "Save video", made   |
+                      5. you post it      +------------+  in your browser|
+     YouTube, Facebook, X  <------------- | video file | <---------------+
+                                          +------------+
+```
+
+## Install the plugin
+
+```
+/plugin marketplace add hugegene/besthouse
+/plugin install besthouse@besthouse-marketplace
+```
+
+You need Claude Code, Node.js 20 or newer, and Google Chrome or Chromium. The first time, Claude
+installs two libraries (three.js and playwright-core) into the plugin's folder.
+
+Then give Claude a floor-plan picture or a 3D model file and say, for example:
+
+> Score this floor plan on BestHouse.
+
+Claude asks at most three questions, shows you the plan it understood, makes a 3D model file of the
+home on your computer, and asks before it sends anything.
+
+**What is sent:** only the layout (rooms, doors, windows, furniture positions, which way is north,
+which storey) and the name you give the home. Never the picture or 3D model.
+
+**Who sees it:** everyone. A scored home goes on the public leaderboard automatically. Say "Take my
+home off the leaderboard" or "Remove my home from the BestHouse website" at any time.
+
+## What is in this repository
+
+| Folder | What it is | Where it runs |
 |---|---|---|
-| `skills/`, `.claude-plugin/` | the plugin: reading plans, checking, drawing the plan, sending the layout | public (its own repository, made by `npm run export-plugin -- <owner>`) |
-| `simulation/engine/`, `simulation/*.js` | the scoring | the server only; never handed out |
-| `simulation/player/`, `builder/`, `sound/` | the cartoon | the server hands it to visitors' browsers, which draw it |
-| `web/` | the website | the server only |
-| `tools/` | makes videos, scores and 3D models on this computer, without the website | you only |
+| `skills/`, `.claude-plugin/` | the plugin: reading plans, checking, drawing the plan, making the 3D model file, sending the layout | on the computer of the person who installs it |
+| `simulation/engine/`, `simulation/*.js` | the scoring | on the website's server; it is not part of the plugin |
+| `simulation/player/`, `simulation/sound/` | the cartoon | in visitors' browsers |
+| `web/` | the website | on the server |
+| `tools/` | makes videos and scores without the website | on the developer's computer |
+
+The scores on the leaderboard are always worked out by the website from the layout. A changed copy
+of this code cannot change them.
 
 | Scenario | The question |
 |---|---|

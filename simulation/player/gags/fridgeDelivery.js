@@ -3,7 +3,7 @@
 // door frame. update(u) receives u from 0 to 1 across the beat and sets everything from scratch.
 
 import * as THREE from 'three';
-import { toWorld, addBox, PALETTE } from '../../builder/houseScene.js';
+import { toWorld, addBox, PALETTE } from '../../../skills/besthouse/lib/model/houseScene.js';
 import { distPointSegment, pointInFixture, roomAt } from '../../../skills/besthouse/lib/schema/geometry.js';
 import { NON_BLOCKING_FIXTURES } from '../../../skills/besthouse/lib/schema/defaults.js';
 import { makeBean, poseBean } from '../bean.js';

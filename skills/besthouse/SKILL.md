@@ -1,6 +1,6 @@
 ---
 name: besthouse
-description: Reads a home's floor plan or 3D model, sends the layout to the BestHouse website, and gets back a score out of 1000 and a page with a funny cartoon replay (about 40 seconds, can be saved as a video) of ten everyday scenarios (toilet dash, dirty legs, refrigerator delivery, mattress delivery, daylight, east/west sun, air-conditioner repair, cooking fumes, laundry trek, sunny laundry). Use when someone shares a floor-plan picture, a house.json file or a 3D model (.glb .gltf .obj .fbx .dae .stl .ply .3ds) of a home and wants it scored, simulated, roasted, compared, or made into a BestHouse video.
+description: Reads a home's floor plan or 3D model, makes a 3D model file (.glb) of it, sends the layout to the BestHouse website, and gets back a score out of 1000 and a page with a funny cartoon replay (about 40 seconds, can be saved as a video) of ten everyday scenarios plus a place on the public leaderboard (toilet dash, dirty legs, refrigerator delivery, mattress delivery, daylight, east/west sun, air-conditioner repair, cooking fumes, laundry trek, sunny laundry). Use when someone shares a floor-plan picture, a house.json file or a 3D model (.glb .gltf .obj .fbx .dae .stl .ply .3ds) of a home and wants it scored, simulated, roasted, compared, turned into a 3D model, or made into a BestHouse video.
 compatibility: Needs Node.js 20 or newer and Google Chrome or Chromium on the computer where the commands run, and an internet connection to the BestHouse website.
 ---
 
@@ -24,13 +24,14 @@ It is a cartoon for fun. Never present a score as building, safety or energy adv
                              +------------+                          address of the page
                                | (2) check and draw the plan,
                                v     the person confirms it
-                             <name>-preview.png
+                             <name>-preview.png and <name>.glb (3D model)
 ```
 
 1. You read what the person gave you into one `house.json` file (the layout in meters).
-2. A script checks it and draws the plan, and the person confirms it.
+2. Scripts check it, draw the plan and make a 3D model file on the person's computer, and the
+   person confirms the plan.
 3. With the person's agreement, the layout is sent to the website.
-4. The website answers with the score and the address of the home's page. There the person
+4. The website puts the home on its public leaderboard and answers with the score and the address of the home's page. There the person
    can watch the replay and press **Save video** to get a file for YouTube, Facebook or X.
 
 There is no scoring in this skill. Never work out or guess a score yourself.
@@ -107,6 +108,15 @@ node "${CLAUDE_SKILL_DIR}/scripts/preview.mjs" besthouse-out/<name>.json --out b
 - Show the person the preview and ask once: "Is this your home? Tell me anything that is
   wrong." Apply their corrections. If they asked you not to stop for questions, skip the
   question and continue.
+- Once the layout is right, make the 3D model file. This happens on the person's computer and
+  sends nothing, so do it even when they do not want a score:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/model.mjs" besthouse-out/<name>.json --out besthouse-out/<name>.glb
+```
+
+It opens in Blender and other 3D viewers. If it fails, say so and carry on: the score does not
+need it.
 
 ## Step 4: send it and get the score
 
@@ -116,18 +126,18 @@ such as "score it on the BestHouse website", made after knowing this, is a yes):
 - **What is sent:** the layout only (rooms, doors, windows, furniture positions, north,
   storey) and the name of the home, to the BestHouse website. The picture or 3D model it was
   read from is not sent.
-- **Who can see it:** only people with the address of its page, unless they ask for the
-  public leaderboard. The name shows on the page: it must not be a person's name or a street
-  address.
+- **Who can see it:** everyone. A scored home goes on the public leaderboard automatically, with
+  its name, layout and score. The name must not be a person's name or a street address.
+- **Afterwards:** they can have it taken off the leaderboard or removed at any time.
 
-If they say no, stop here: they keep the plan and `house.json`, and there is no score.
+If they say no, stop here: they keep the plan, the 3D model file and `house.json`, and there is
+no score.
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/submit.mjs" besthouse-out/<name>.json --out besthouse-out
 ```
 
-Add `--listed` only when they ask for the public leaderboard, `--origin concept` for a design
-that is not a real home, and `--kind flat` or `--kind house` when the storey does not make it
+Add `--origin concept` for a design that is not a real home, and `--kind flat` or `--kind house` when the storey does not make it
 obvious.
 
 It prints the address of the home's page, the score, one line per scenario, and writes:
@@ -147,20 +157,22 @@ Give, in this order:
 
 1. The address of the home's page: the replay is there, and **Save video** makes a video file
    in their browser, horizontal or vertical.
-2. The total score and the table of ten scenarios with outcome and points.
+2. The total score, the place on the leaderboard, and the table of ten scenarios with outcome and points.
 3. One sentence each for the two scenarios that earned the smallest share of their points,
    using the website's own sentences. `${CLAUDE_SKILL_DIR}/references/scenarios.md` lists what
    improves each one.
-4. Anything you assumed (north, storey, missing furniture, guessed sizes).
+4. Where the 3D model file (`<name>.glb`) is.
+5. Anything you assumed (north, storey, missing furniture, guessed sizes).
 
 If the person wants a better score, suggest one or two concrete changes to the layout, edit a
-**copy** of `house.json` under another name, and run Step 4 on the copy so they can compare.
+**copy** of `house.json` under another name, and run Step 4 on the copy with
+`--origin concept` so they can compare. Say that the copy goes on the leaderboard as well.
 
 ## Later requests
 
 | Request | Command (same script, same house file) |
 |---|---|
-| "Put it on the leaderboard" / "Take it off" | `submit.mjs <house file> --list` / `--unlist` |
+| "Take it off the leaderboard" / "Put it back" | `submit.mjs <house file> --unlist` / `--list` |
 | "Link my post" (optional, after they posted the video) | `submit.mjs <house file> --video <address>` (YouTube, Facebook, X, TikTok or Instagram; if a `note` is printed, pass it on) |
 | "Remove my home from the website" | `submit.mjs <house file> --remove` |
 

@@ -334,10 +334,9 @@ export function joinPage({ site, nonce, repo }) {
   <p>Homes are added with the <strong>BestHouse skill</strong> for Claude Code. Your own Claude reads the floor plan or 3D model on your computer and sends only the layout here. This website scores it and gives it a page with the cartoon.</p>
   <ol class="steps">
     <li><h3>Install the skill</h3>${install}<p>You need Claude Code, Node.js 20 or newer and Google Chrome.</p></li>
-    <li><h3>Give Claude your plan</h3><p>A floor-plan picture, a 3D model file, or a <code>house.json</code> file. For example: <em>“Score this floor plan on BestHouse.”</em> Claude asks at most three questions, shows you the plan it understood, and, when you agree, sends the layout and gives you the address of your home's page.</p></li>
+    <li><h3>Give Claude your plan</h3><p>A floor-plan picture, a 3D model file, or a <code>house.json</code> file. For example: <em>“Score this floor plan on BestHouse.”</em> Claude asks at most three questions, shows you the plan it understood, and, when you agree, sends the layout. You get the score, a place on the leaderboard and the address of your home's page. A 3D model file of your home is made on your own computer too.</p></li>
     <li><h3>Share it</h3><p>On your home's page, press <strong>Save video</strong>. Your browser makes a video file with sound, ready to post on YouTube, Facebook or X.</p></li>
-    <li><h3>Join the leaderboard</h3><p>Only people with the address can see your home until you say <em>“Put it on the BestHouse leaderboard.”</em></p></li>
-    <li><h3>Link your post, if you like</h3><p>After posting on YouTube, Facebook, X, TikTok or Instagram, say <em>“Link my video to the leaderboard”</em> and give the video's address. It then shows on your home's page.</p></li>
+    <li><h3>Link your post, if you like</h3><p>After posting on YouTube, Facebook, X, TikTok or Instagram, say <em>“Link my video to my BestHouse page”</em> and give the video's address. It then shows on your home's page.</p></li>
   </ol>
 </section>
 <section class="text">
@@ -346,10 +345,10 @@ export function joinPage({ site, nonce, repo }) {
     <li><strong>Only the layout</strong>: rooms, doors, windows, furniture positions, which way is north, which storey, and the name you gave it. The picture or 3D model you started from never leaves your computer.</li>
     <li>No account, no email address, and no record of who sent it.</li>
     <li>The name is public. Do not use a person's name or a street address.</li>
-    <li>A home is on the leaderboard only if you ask for that. Otherwise only people with its link can see it.</li>
+    <li>Every scored home is on the public leaderboard. Say <em>“Take my home off the leaderboard”</em> and only people with its link can see it.</li>
   </ul>
   <h2>Removing a home</h2>
-  <p>When a home is sent, the skill saves an edit key beside your files. With it, say <em>“Remove my home from the BestHouse leaderboard”</em> and it is deleted here, together with its video links.</p>
+  <p>When a home is sent, the skill saves an edit key beside your files. With it, say <em>“Remove my home from the BestHouse website”</em> and it is deleted here, together with its video links.</p>
 </section>`;
   return layout({ title: 'BestHouse — add your home', description: 'How to put your own home on the BestHouse leaderboard, what is sent, and how to remove it.', body, nonce, site, path: '/join', active: 'join' });
 }

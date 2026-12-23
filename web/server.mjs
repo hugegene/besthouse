@@ -58,11 +58,11 @@ export async function startWebsite({
   const folders = [
     ['/static/', path.join(here, 'public')],
     // What the visitor's browser needs to draw a replay. simulation/engine, the scoring, is
-    // not in this list on purpose: it runs on the server only and is never handed out.
+    // not in this list: browsers have no use for it. Scores are always worked out here.
     ['/simulation/player/', path.resolve(here, '../simulation/player')],
-    ['/simulation/builder/', path.resolve(here, '../simulation/builder')],
     ['/simulation/sound/', path.resolve(here, '../simulation/sound')],
     ['/skills/besthouse/lib/schema/', path.resolve(here, '../skills/besthouse/lib/schema')],
+    ['/skills/besthouse/lib/model/', path.resolve(here, '../skills/besthouse/lib/model')],
     ['/node_modules/three/', threeRoot],
     ['/node_modules/mediabunny/', library('mediabunny')],
     ['/node_modules/@mediabunny/aac-encoder/', library('@mediabunny/aac-encoder')],
@@ -265,7 +265,7 @@ export async function startWebsite({
       if (!house) throw new Problem(400, 'the house description was not accepted', { errors: problems });
       const kind = ['flat', 'house'].includes(body.kind) ? body.kind : house.storey >= 2 ? 'flat' : 'house';
       const origin = body.origin === 'concept' ? 'concept' : 'real';
-      const listed = body.listed === true;
+      const listed = body.listed !== false; // a scored home is on the leaderboard unless the sender says otherwise
 
       const hash = layoutHash(house);
       const existing = await store.findByHash(hash);

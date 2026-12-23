@@ -5,8 +5,8 @@
 // "up" direction points away from a camera that stands on the plan's bottom edge.
 
 import * as THREE from 'three';
-import { levelWalls, levelBounds, fixtureSize, mainLevel, wallSpans, airconLedge, distPointSegment } from '../../skills/besthouse/lib/schema/geometry.js';
-import { STANDARD_REFRIGERATOR, DEFAULTS } from '../../skills/besthouse/lib/schema/defaults.js';
+import { levelWalls, levelBounds, fixtureSize, mainLevel, wallSpans, airconLedge, distPointSegment } from '../schema/geometry.js';
+import { STANDARD_REFRIGERATOR, DEFAULTS } from '../schema/defaults.js';
 
 export const PALETTE = {
   ground: 0xbfdc9f,

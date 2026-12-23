@@ -3,7 +3,7 @@
 // characters hold or wear. Like the characters, every prop is posed from scratch each frame.
 
 import * as THREE from 'three';
-import { mat, addBox, addCylinder, toWorld, LAUNDRY_COLORS } from '../builder/houseScene.js';
+import { mat, addBox, addCylinder, toWorld, LAUNDRY_COLORS } from '../../skills/besthouse/lib/model/houseScene.js';
 
 // A material that ignores the lights (it glows in the dark).
 export function glow(color, opacity = 1, extra = {}) {

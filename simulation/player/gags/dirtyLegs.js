@@ -4,7 +4,7 @@
 // mop faints. update(u) receives u from 0 to 1 across the beat and sets everything from scratch.
 
 import * as THREE from 'three';
-import { toWorld } from '../../builder/houseScene.js';
+import { toWorld } from '../../../skills/besthouse/lib/model/houseScene.js';
 import { makeBean, poseBean } from '../bean.js';
 import { seg, easeInOut, easeOut, lerp, clamp01, rnd } from '../fx.js';
 import { makePath, lerpAngle, smoothed } from '../route.js';

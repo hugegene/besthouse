@@ -262,7 +262,7 @@ test('the skill sends a home, links a video and removes the home again', async (
   });
   const run = (...args) => start(['--site', site.origin, ...args]);
 
-  const sent = await run('--listed');
+  const sent = await run();
   assert.equal(sent.status, 0, sent.stderr);
   assert.match(sent.stdout, /page {4}http:\/\/localhost:\d+\/h\/[a-z0-9]{6}/);
   assert.match(sent.stdout, /place {3}\d+ of \d+ on the leaderboard/);
@@ -388,11 +388,20 @@ test('the sender gets the key even when the rank cannot be worked out just then'
   }
 });
 
+test('a home is on the leaderboard unless the sender says otherwise', async () => {
+  const house = good();
+  house.storey = 11; // a home of its own
+  const sent = await call('POST', '/api/houses', { house });
+  assert.equal(sent.status, 201, JSON.stringify(sent.data));
+  assert.equal(sent.data.listed, true);
+  assert.ok(sent.data.rank.rank >= 1);
+});
+
 test('the skill holds no scoring and no animation', () => {
   const files = readdirSync(path.join(root, 'skills'), { recursive: true }).map(String).filter((f) => !f.includes('node_modules') && /\.(m?js|html)$/.test(f));
   assert.ok(files.length > 10);
   for (const f of files) {
-    assert.ok(!/engine|player|sound|builder/.test(f), f);
+    assert.ok(!/engine|player|sound/.test(f), f);
     assert.ok(!/simulation\/|scoreHouse|tools\//.test(readFileSync(path.join(root, 'skills', f), 'utf8')), f);
   }
 });

@@ -3,7 +3,7 @@
 // Every pose is set from scratch each frame by poseBean(), so frames do not depend on each other.
 
 import * as THREE from 'three';
-import { mat, toWorld } from '../builder/houseScene.js';
+import { mat, toWorld } from '../../skills/besthouse/lib/model/houseScene.js';
 
 export function makeBean({ color = 0xff8a3d, cap = null } = {}) {
   const root = new THREE.Group();

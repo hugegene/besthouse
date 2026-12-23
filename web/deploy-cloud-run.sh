@@ -11,7 +11,7 @@ project=${1:?give the Google Cloud project id}
 region=${2:-asia-southeast1}
 service=besthouse
 account="$service-website@$project.iam.gserviceaccount.com"
-repo=${BESTHOUSE_REPO:-}
+repo=${BESTHOUSE_REPO:-hugegene/besthouse} # where the plugin is installed from, shown on the "Add your home" page
 cd "$(dirname "$0")/.."
 g() { gcloud --project="$project" --quiet "$@"; }
 

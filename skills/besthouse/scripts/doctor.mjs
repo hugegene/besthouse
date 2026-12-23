@@ -36,7 +36,7 @@ const three = version('three'), playwright = version('playwright-core');
 if (three && playwright) ok(`libraries: three ${three}, playwright-core ${playwright}`);
 else bad(`libraries: ${[!three && 'three', !playwright && 'playwright-core'].filter(Boolean).join(' and ')}`, `npm install --prefix "${skillRoot}"`);
 
-// a browser, to draw the plan picture and read 3D models
+// a browser, to draw the plan picture and read or make 3D models
 if (playwright) {
   const { findBrowser } = await import('./common.mjs');
   const found = await findBrowser();

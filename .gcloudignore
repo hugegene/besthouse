@@ -13,6 +13,8 @@ web/data/**
 !skills/besthouse/lib/
 !skills/besthouse/lib/schema/
 !skills/besthouse/lib/schema/**
+!skills/besthouse/lib/model/
+!skills/besthouse/lib/model/**
 !simulation/
 !simulation/**
 *-submission.json

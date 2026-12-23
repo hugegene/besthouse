@@ -6,7 +6,7 @@
 // update(u) receives u from 0 to 1 across the beat and sets everything from scratch.
 
 import * as THREE from 'three';
-import { toWorld, addBox, mat } from '../../builder/houseScene.js';
+import { toWorld, addBox, mat } from '../../../skills/besthouse/lib/model/houseScene.js';
 import { distPointSegment, distPointFixture, pointInPolygon, airconLedge } from '../../../skills/besthouse/lib/schema/geometry.js';
 import { makeBean, poseBean } from '../bean.js';
 import { seg, easeInOut, easeOut, easeIn, lerp, clamp01, rnd, easeOutBack } from '../fx.js';

@@ -8,7 +8,7 @@
     {
       "name": "besthouse",
       "source": "./skills",
-      "description": "Reads your floor plan or 3D model with Claude, and gets a score out of 1000 and a funny cartoon replay of ten everyday scenarios from the BestHouse website."
+      "description": "Reads your floor plan or 3D model with Claude, makes a 3D model file, and gets a score out of 1000 and a funny cartoon replay of ten everyday scenarios from the BestHouse website."
     }
   ]
 }

@@ -3,7 +3,7 @@
 // frame number alone, so the same house always produces exactly the same video.
 
 import * as THREE from 'three';
-import { buildHouseScene, toWorld, PALETTE, mat } from '../builder/houseScene.js';
+import { buildHouseScene, toWorld, PALETTE, mat } from '../../skills/besthouse/lib/model/houseScene.js';
 import { makeFreeRegion, distPointSegment, planDirection } from '../../skills/besthouse/lib/schema/geometry.js';
 import { VIDEO_DEFAULTS } from './videoSettings.js';
 import { CameraRig } from './camera.js';

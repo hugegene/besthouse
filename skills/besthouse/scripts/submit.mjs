@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Sends a home's layout to the BestHouse website, which scores it, gives it a page of its
-// own with the cartoon, and answers with the score. Run this only when the person has agreed.
+// own with the cartoon, puts it on the public leaderboard, and answers with the score.
+// Run this only when the person has agreed.
 //
-//   node submit.mjs house.json [--listed] [--kind flat|house] [--origin real|concept] [--out folder]
-//                                         send the layout; --listed puts it on the public leaderboard
+//   node submit.mjs house.json [--kind flat|house] [--origin real|concept] [--out folder]
+//                                         send the layout and get the score
 //   node submit.mjs house.json --video https://youtu.be/...   link a posted video to the home's page
-//   node submit.mjs house.json --list | --unlist               show it on, or take it off, the leaderboard
+//   node submit.mjs house.json --unlist | --list               take it off the leaderboard, or put it back
 //   node submit.mjs house.json --remove                        delete the home from the website
 //
 // The website's address comes from --site, the BESTHOUSE_SITE environment variable, or
@@ -98,10 +99,10 @@ if (options.remove) {
     console.error('Fix these before sending the home.');
     process.exit(1);
   }
-  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey) to ${site}`);
+  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey) to ${site}, to be scored and shown on its public leaderboard`);
   const { data } = await ask('POST', '/api/houses', {
     house,
-    listed: !!options.listed,
+    listed: true,
     ...(['flat', 'house'].includes(options.kind) ? { kind: options.kind } : {}),
     ...(['real', 'concept'].includes(options.origin) ? { origin: options.origin } : {}),
   });

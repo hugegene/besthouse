@@ -77,7 +77,7 @@ export async function launchBrowser(extraArgs = []) {
   process.exit(4);
 }
 
-// A small web server on this computer only, so the browser can load the player's files.
+// A small web server on this computer only, so the browser can load the skill's files.
 // It serves just the skill's own lib/ folder, three.js, and the data for the house being rendered.
 // `shareFolder` (optional) is one more folder the browser may read, under /__besthouse/files/:
 // the folder of a 3D model being imported, so that its textures and side files load too.

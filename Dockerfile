@@ -7,6 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY skills/besthouse/lib/schema ./skills/besthouse/lib/schema
+COPY skills/besthouse/lib/model ./skills/besthouse/lib/model
 COPY simulation ./simulation
 COPY web ./web
 RUN mkdir -p /data && chown node:node /data
