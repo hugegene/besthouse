@@ -86,4 +86,12 @@ for _ in $(seq 1 60); do
   sleep 15
 done
 if grep -q CREATING <<<"$states"; then echo 'They are still being built; until then the leaderboard shows an error.'; else echo 'The indexes are ready.'; fi
+# When the scoring rules changed, the new version scores every home again. Keep asking until it is done.
+echo 'Bringing the scores up to date ...'
+for _ in $(seq 1 180); do
+  answer=$(curl -s --max-time 60 -X POST "$site/api/rescore" || true)
+  grep -q '"left":0[,}]' <<<"$answer" && break
+  sleep 2
+done
+if grep -q '"left":0[,}]' <<<"$answer"; then echo "All homes are scored under the current rules: $answer"; else echo "Some homes are still waiting; the website goes on by itself: $answer"; fi
 echo "Set a budget alert too: https://console.cloud.google.com/billing/budgets"

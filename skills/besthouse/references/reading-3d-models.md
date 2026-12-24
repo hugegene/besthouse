@@ -78,6 +78,11 @@ full walls there: then add `"walls": "full"` to that room and list its windows.
 A 3D model almost never says where north is or which storey the home is on: ask. Without an
 answer about north, leave `north` out: the side with the most window is taken to face north.
 
+## 6. Count what there is to clean
+
+If the model is furnished, run `scripts/measure.mjs <house.json> <model file>` once the rooms are
+final (see `SKILL.md`). It works from shapes, not names, so `.stl` and `.ply` files work too.
+
 ## Honest limits
 
 - Tested with `.glb`, `.obj`, `.stl` and `.ply` files. The other formats (`.gltf`, `.fbx`,

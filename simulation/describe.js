@@ -46,6 +46,10 @@ export function describeScenario(s) {
       return m.nextTo
         ? `The washing hangs ${m.nextTo === 'open air' ? 'in the open air' : `next to ${m.nextTo === 'window' ? 'a window' : 'an opening'}`} and gets ${m.hours} hours of direct sun a day.`
         : `The washing hangs ${m.metersToOpening === null ? 'in a room with no window or opening to the open air' : `${m.metersToOpening} m from the nearest window or opening`}, too far for direct sun to dry it.`;
+    case 'dust_catchers':
+      return `${plural(m.count, 'surface')} to dust, ${m.squareMeters} m² together; most of them (${m.inRoom}) in "${m.room}".`;
+    case 'floor_legs':
+      return m.count > 0 ? `A cleaning robot has to go around ${plural(m.count, 'leg')}; most of them (${m.inRoom}) in "${m.room}".` : 'Nothing stands on legs, so a cleaning robot only has to go around whole pieces of furniture.';
     default:
       return '';
   }

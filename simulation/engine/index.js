@@ -11,21 +11,35 @@ import { scoreAircon } from './aircon.js';
 import { scoreFumes } from './fumes.js';
 import { scoreLaundryTrek } from './laundryTrek.js';
 import { scoreDryingSun } from './dryingSun.js';
+import { scoreDustCatchers, scoreFloorLegs } from './cleaning.js';
 
-export const RULES_VERSION = 'season-0-draft-4';
+// Change this name whenever a score could come out differently, and add the old name to
+// OLDER_RULES: the website then scores every home it keeps again, by itself.
+export const RULES_VERSION = 'season-0-draft-6';
+export const OLDER_RULES = ['season-0-draft-1', 'season-0-draft-2', 'season-0-draft-3', 'season-0-draft-4', 'season-0-draft-5'];
 
-// The ten scenarios, in the order they appear in the video. Each is worth 100 points, 1000 together.
+// Every criterion, in the order they are shown: ten scenarios played in the video, then what a
+// furnished 3D model tells about cleaning. Each is worth 100 points.
 export const SCENARIOS = [
   scoreToiletDash, scoreDirtyLegs, scoreFridgeDelivery, scoreMattressDelivery, scoreDaylight,
-  scoreSun, scoreAircon, scoreFumes, scoreLaundryTrek, scoreDryingSun,
+  scoreSun, scoreAircon, scoreFumes, scoreLaundryTrek, scoreDryingSun, scoreDustCatchers, scoreFloorLegs,
 ];
+
+// The total is always out of 1000, however many criteria there are:
+//
+//   total = 1000 x (points earned + points assumed) / (100 x number of criteria)
+//
+// A criterion that cannot be measured from what was sent (a floor plan shows no furniture legs)
+// is not left out and not zero: it gets a fixed ASSUMED_SHARE of its points and is marked
+// `assumed`. So all homes share one leaderboard, and new criteria never change the "/ 1000".
+export const TOTAL = 1000;
 
 export function scoreHouse(house) {
   const scenarios = SCENARIOS.map((run) => run(house));
   return {
     rulesVersion: RULES_VERSION,
     scenarios,
-    total: scenarios.reduce((sum, s) => sum + s.points, 0),
-    maxTotal: scenarios.reduce((sum, s) => sum + s.maxPoints, 0),
+    total: Math.round((TOTAL * scenarios.reduce((sum, s) => sum + s.points, 0)) / scenarios.reduce((sum, s) => sum + s.maxPoints, 0)),
+    maxTotal: TOTAL,
   };
 }

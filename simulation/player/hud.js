@@ -16,7 +16,7 @@ import { clamp01, easeOut, easeOutBack, easeInOut, rnd } from './fx.js';
 
 const FONT = '"DejaVu Sans", "Arial Black", "Helvetica Neue", Arial, sans-serif';
 
-export const OUTCOME_COLORS = { FAIL: '#e03131', BARELY: '#f08c00', GOOD: '#2f9e44' };
+export const OUTCOME_COLORS = { FAIL: '#e03131', BARELY: '#f08c00', GOOD: '#2f9e44', ASSUMED: '#adb5bd' };
 
 // Width of the panel in a horizontal picture of 1920 x 1080.
 export const PANEL_WIDTH = 640;
@@ -378,7 +378,7 @@ export class Hud {
       const long = g.measureText(row.title).width;
       if (long > room) this.font((px * room) / long);
       g.fillText(row.title, x + 52 * s + slide, ry);
-      this.font(Math.min(38, rowH / s * 0.36));
+      this.font(Math.min(row.assumed ? 32 : 38, rowH / s * 0.36));
       const label = row.outcome;
       const pw = 230 * s, ph = Math.min(78 * s, rowH * 0.7);
       g.fillStyle = OUTCOME_COLORS[row.outcome];

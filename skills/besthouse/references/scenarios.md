@@ -1,7 +1,7 @@
-# The ten scenarios: what improves a home
+# The twelve criteria: what improves a home
 
 The BestHouse website scores the home. For every scenario its answer holds the outcome (GOOD,
-BARELY or FAIL), the points, and one sentence with what was measured. Use those sentences; do
+BARELY, FAIL, or ASSUMED when it could not be measured), the points, and one sentence with what was measured. Use those sentences; do
 not work out a score yourself. The rules are on the website's `/rules` page.
 
 ## What usually improves each one
@@ -26,6 +26,11 @@ not work out a score yourself. The rules are on the website's `/rules` page.
   not on opposite sides of a bedroom or the living room.
 - **Sunny laundry**: the drying rack on a balcony or in a yard, on rods outside, or right
   beside a big window; best on the east or west side.
+
+- **Dust catchers** (furnished 3D models only): closed cupboards instead of open shelves;
+  cupboards up to the ceiling; fewer small tables and ledges.
+- **Legs on the floor** (furnished 3D models only): furniture on a solid base or fixed to the
+  wall; one bench instead of several chairs.
 
 ## Built-in trade-offs (why no home scores 1000 easily)
 

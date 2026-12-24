@@ -11,6 +11,7 @@ export const SUBMIT_LIMITS = {
   fixtures: 150,
   span: 30, // meters across, each way: bigger homes take too long to score
   nameLength: 60,
+  counted: 400, // surfaces, and legs
 };
 
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
@@ -86,6 +87,18 @@ export function cleanHouse(raw) {
       }),
     }],
   };
+  if (raw.cleaning !== undefined && raw.cleaning !== null) {
+    // counted in a furnished 3D model by measure.mjs
+    const ids = new Set(house.levels[0].rooms.map((r) => r.id));
+    const spot = (s, what) => ({ room: ids.has(s?.room) ? s.room : bad(`${what} "room" is not a room of this home`), at: point(s?.at, `${what} "at"`) });
+    house.cleaning = {
+      source: '3d-model',
+      surfaces: listOf(raw.cleaning.surfaces, 'surfaces', SUBMIT_LIMITS.counted).map((s) => ({
+        ...spot(s, 'a surface'), height: num(s?.height, 'a surface "height"', 0, 6), area: num(s?.area, 'a surface "area"', 0, 900), ...(s?.slanted === true ? { slanted: true } : {}),
+      })),
+      legs: listOf(raw.cleaning.legs, 'legs', SUBMIT_LIMITS.counted).map((l) => ({ ...spot(l, 'a leg'), size: num(l?.size, 'a leg "size"', 0, 1) })),
+    };
+  }
   if (problems.length) return { house: null, problems };
 
   const xs = [], ys = [];

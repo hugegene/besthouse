@@ -64,6 +64,9 @@ section { margin: 34px 0; }
 .chip.good, .word.good { background: var(--good); }
 .chip.barely, .word.barely { background: var(--barely); }
 .chip.fail, .word.fail { background: var(--fail); }
+.chip.assumed { background: #ced4da; }
+.card.assumed .stamp { color: #868e96; }
+.card.assumed .bar i { background: #ced4da; }
 .word { color: #fff; font-weight: 800; font-size: 0.8em; padding: 2px 8px; border-radius: 6px; }
 
 .househead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); gap: 28px; align-items: center; }

@@ -60,7 +60,7 @@ test('a home is scored again by the website, gets a page, and the same layout is
   assert.match(sent.data.code, /^[2-9a-hj-km-np-z]{6}$/);
   assert.ok(sent.data.editKey.length >= 30);
   assert.deepEqual(sent.data.rank, { rank: 1, of: 1 });
-  assert.equal(sent.data.scenarios.length, 10);
+  assert.equal(sent.data.scenarios.length, 12);
 
   const home = await page(`/h/${sent.data.code}`);
   assert.equal(home.status, 200);
@@ -93,7 +93,7 @@ test('a home is scored again by the website, gets a page, and the same layout is
   // what the live replay loads
   const play = await call('GET', `/api/play/${sent.data.code}`, undefined, {});
   assert.equal(play.data.result.total, sent.data.total);
-  assert.ok(play.data.result.scenarios.every((s) => s.cues), 'with the animation instructions');
+  assert.ok(play.data.result.scenarios.slice(0, 10).every((s) => s.cues), 'with the animation instructions');
   assert.equal((await page(`/play/${sent.data.code}`)).status, 200);
 
   // what the sender is told, and what the save page loads
@@ -395,6 +395,50 @@ test('a home is on the leaderboard unless the sender says otherwise', async () =
   assert.equal(sent.status, 201, JSON.stringify(sent.data));
   assert.equal(sent.data.listed, true);
   assert.ok(sent.data.rank.rank >= 1);
+});
+
+test('after a change of rules homes are scored again by themselves, from the layout that was kept', async () => {
+  const own = await startWebsite({ submitsPerHour: 1000 });
+  try {
+    const post = async (where, body = {}) => (await fetch(own.origin + where, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+    const old = { rulesVersion: 'season-0-draft-4', total: 600, maxTotal: 1000, scenarios: [] };
+    const add = (code, house) => own.store.addHouse({ code, layoutHash: code, house, kind: 'flat', origin: 'real', listed: true, editKeyHash: 'x', bedrooms: 2, area: 60 }, old);
+    await add('aaaaaa', good());
+    await add('bbbbbb', fail());
+    const broken = good();
+    broken.levels[0].doors = [];
+    await add('cccccc', broken);
+    // a visitor who comes first does not have to wait for the others
+    const seen = await fetch(`${own.origin}/h/aaaaaa`);
+    assert.equal(seen.status, 200);
+    assert.ok((await seen.text()).includes(`<b>${scoreHouse(good()).total}</b>`));
+    assert.deepEqual(await post('/api/rescore'), { rulesVersion: RULES_VERSION, left: 0, leftOut: 1 });
+    const board = await (await fetch(`${own.origin}/api/leaderboard`)).json();
+    assert.deepEqual(board.top.map((h) => [h.code, h.total]), [['aaaaaa', scoreHouse(good()).total], ['bbbbbb', scoreHouse(fail()).total]]);
+    assert.equal(await own.store.scoreOf('aaaaaa', 'season-0-draft-4'), 600, 'the old total is kept');
+  } finally {
+    await own.close();
+  }
+});
+
+test('floor plans and 3D models share one leaderboard, and assumed points are shown as such', async () => {
+  const house = good();
+  house.storey = 13; // a home of its own
+  const plain = await call('POST', '/api/houses', { house });
+  assert.equal(plain.data.scenarios.filter((s) => s.assumed).length, 2);
+  assert.match((await page(`/h/${plain.data.code}`)).text, /2 of 12 criteria assumed/);
+  const room = house.levels[0].rooms[0].id, at = house.levels[0].rooms[0].outline[0];
+  house.cleaning = { source: '3d-model', surfaces: Array.from({ length: 12 }, () => ({ room, at, height: 0.7, area: 0.5 })), legs: Array.from({ length: 9 }, () => ({ room, at, size: 0.05 })) };
+  const sent = await call('POST', '/api/houses', { house });
+  assert.equal(sent.status, 201, 'the same layout with counts is a new entry');
+  assert.ok(sent.data.total > plain.data.total);
+  assert.equal(sent.data.maxTotal, 1000);
+  assert.match(sent.data.scenarios[11].says, /9 legs/);
+  assert.doesNotMatch((await page(`/h/${sent.data.code}`)).text, /criteria assumed/);
+  const { top } = (await call('GET', '/api/leaderboard', undefined, {})).data;
+  const row = (code) => top.findIndex((h) => h.code === code);
+  assert.ok(row(sent.data.code) >= 0 && row(sent.data.code) < row(plain.data.code));
+  assert.equal(top[row(plain.data.code)].assumed, 2);
 });
 
 test('the skill holds no scoring and no animation', () => {

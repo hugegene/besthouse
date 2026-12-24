@@ -12,8 +12,8 @@
 // The website's address comes from --site, the BESTHOUSE_SITE environment variable, or
 // site.json in the skill folder.
 //
-// What is sent: the layout only (rooms, doors, windows, furniture, north, storey and the
-// name given to the home). Never the picture or 3D model it was read from.
+// What is sent: the layout only (rooms, doors, windows, furniture, north, storey, the counted
+// surfaces and legs when there are any, and the name given to the home). Never the picture or 3D model it was read from.
 // Beside the house file it keeps <name>-submission.json: the home's page address and the
 // edit key that allows changing or removing it later.
 
@@ -99,7 +99,7 @@ if (options.remove) {
     console.error('Fix these before sending the home.');
     process.exit(1);
   }
-  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey) to ${site}, to be scored and shown on its public leaderboard`);
+  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey${house.cleaning ? ', surfaces to dust, furniture legs' : ''}) to ${site}, to be scored and shown on its public leaderboard`);
   const { data } = await ask('POST', '/api/houses', {
     house,
     listed: true,
@@ -111,6 +111,8 @@ if (options.remove) {
   console.log(`page    ${data.url}   (replay, and "Save video" to get a video file)`);
   console.log(`score   ${data.total} / ${data.maxTotal}   (rules ${data.rulesVersion})`);
   for (const r of data.scenarios || []) console.log(`        ${r.title.padEnd(24)} ${r.outcome.padEnd(7)}${String(r.points).padStart(4)} / ${r.maxPoints}   ${r.says || ''}`);
+  const assumed = (data.scenarios || []).filter((r) => r.assumed).length;
+  if (assumed) console.log(`note    ${assumed} of ${data.scenarios.length} criteria (ASSUMED) could not be measured from what was sent and got a fixed part of their points; a furnished 3D model measures them.`);
   console.log(rankLine(data.rank, data.listed));
   if (data.editKey || !record) {
     // A changed layout is a new home. The key of the one sent before is kept, so that it can be removed too.

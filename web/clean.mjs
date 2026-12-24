@@ -43,6 +43,8 @@ export function layoutHash(house) {
     ...level.doors.map((d) => `door:${d.kind || 'door'}:${pt(d.at)}:${c(d.width)}`).sort(),
     ...level.windows.map((w) => `window:${pt(w.at)}:${c(w.width)}:${c(w.sill ?? 0.9)}:${c(w.head ?? 2.1)}:${w.shaded ? 1 : 0}`).sort(),
     ...level.fixtures.map((f) => `fixture:${f.type}:${pt(f.at)}:${(((Math.round(f.rotation || 0)) % 360) + 360) % 360}:${(f.size || []).map(c).join('x')}:${f.mount || ''}${f.railing ? ':railing' : ''}${f.ledge ? `:${outline(f.ledge)}` : ''}`).sort(),
+    // only when it was counted, so that homes sent before keep their fingerprint
+    ...(house.cleaning ? [`cleaning:${house.cleaning.surfaces.length}:${house.cleaning.legs.length}`] : []),
   ];
   return createHash('sha256').update(parts.join('\n')).digest('hex');
 }

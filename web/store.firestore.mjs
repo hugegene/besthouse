@@ -139,6 +139,9 @@ export function openFirestore({ projectId, prefix = '', cacheMs = 60_000, now: c
       return gone;
     },
 
+    // Homes whose score is from one of these older rules.
+    outdated: async (rulesVersion, older) => (await homes.where('rules_version', 'in', older.slice(-30)).get()).docs.map((d) => ({ code: d.id, house: JSON.parse(d.data().house_json) })),
+
     // For the keeper's tools.
     allHouses: async () => (await homes.orderBy('created_at').get()).docs.map((d) => rowOf(d.data())),
     async scoreOf(code, rulesVersion) {

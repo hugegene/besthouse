@@ -82,6 +82,12 @@ All lengths are **meters**. Complete examples: `../examples/flat-good.json`,
 | `entrance` | The `id` of the front door: a door between a room and `"outside"`. |
 | `levels` | A list with **one** level (one storey is simulated). A level has `id` (any short word, for example `"main"`), `ceilingHeight` (meters, default 2.6; it only affects the 3D model), and the four lists below: `rooms`, `doors`, `windows`, `fixtures`. |
 
+## Cleaning (written by a script, never by hand)
+
+`cleaning` stands beside `levels` and exists only for homes read from a furnished 3D model.
+`scripts/measure.mjs` writes it: `surfaces` (each with `room`, `at`, `height`, `area` in m², and
+`slanted` when it slopes) and `legs` (each with `room`, `at`, `size` in meters).
+
 ## Rooms
 
 `{"id": "bed1", "type": "bedroom", "outline": [[x, y], ...]}`

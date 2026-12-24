@@ -143,6 +143,11 @@ export function openStore(file) {
     setHidden: (code, hidden) => q('UPDATE houses SET hidden = ? WHERE code = ?').run(hidden ? 1 : 0, code).changes,
     deleteHouse: (code) => q('DELETE FROM houses WHERE code = ?').run(code).changes,
 
+    // Homes whose score is from one of these older rules, and that have none under the current ones.
+    outdated: (rulesVersion, older) => q(`SELECT h.code, h.house_json FROM houses h WHERE NOT EXISTS (SELECT 1 FROM scores s WHERE s.code = h.code AND s.rules_version = ?)
+        AND EXISTS (SELECT 1 FROM scores s WHERE s.code = h.code AND s.rules_version IN (${older.map(() => '?').join(', ')})) ORDER BY h.created_at`)
+      .all(rulesVersion, ...older).map((r) => ({ code: r.code, house: JSON.parse(r.house_json) })),
+
     // For the keeper's tools.
     allHouses: () => q('SELECT code, name, created_at, listed, hidden, house_json FROM houses ORDER BY created_at').all().map((r) => ({ ...r, house: JSON.parse(r.house_json) })),
     scoreOf: (code, rulesVersion) => q('SELECT total FROM scores WHERE code = ? AND rules_version = ?').get(code, rulesVersion)?.total ?? null,

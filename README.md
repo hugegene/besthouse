@@ -37,7 +37,8 @@ Claude asks at most three questions, shows you the plan it understood, makes a 3
 home on your computer, and asks before it sends anything.
 
 **What is sent:** only the layout (rooms, doors, windows, furniture positions, which way is north,
-which storey) and the name you give the home. Never the picture or 3D model.
+which storey) and the name you give the home; from a furnished 3D model also the size and place of
+each surface to dust and each furniture leg. Never the picture or 3D model.
 
 **Who sees it:** everyone. A scored home goes on the public leaderboard automatically. Say "Take my
 home off the leaderboard" or "Remove my home from the BestHouse website" at any time.
@@ -67,6 +68,23 @@ of this code cannot change them.
 | Cooking fumes | Do the fumes reach the sofa and the drying clothes? |
 | Laundry trek | How far is it from the washing machine to the drying spot? |
 | Sunny laundry | Does the washing hang in direct sunlight, next to a window or opening? |
+
+Two more criteria are about cleaning:
+
+| Criterion | The question |
+|---|---|
+| Dust catchers | How many exposed flat or slanted surfaces are there to dust, apart from the floor? |
+| Legs on the floor | How many furniture legs does a cleaning robot have to go around? |
+
+Only a furnished 3D model shows these; the plugin counts them on the person's own computer. In a
+home read from a floor plan each gets a fixed 40 of its 100 points and is marked as assumed. All
+homes share one leaderboard:
+
+```
+score = 1000 x (points earned + points assumed) / (100 x number of criteria)
+```
+
+Example: a floor plan with 757 points in the ten scenarios scores 1000 x (757 + 80) / 1200 = 698.
 
 It is a cartoon for fun. A score is not building, safety or energy advice.
 
@@ -114,12 +132,13 @@ web/deploy-cloud-run.sh <google-cloud-project> [region]
 The script lists what it will do and asks before doing it. The project needs billing switched
 on. Homes are kept in Google Firestore instead of a file, because Cloud Run forgets its files
 whenever it stops: `BESTHOUSE_STORE=firestore` (the script sets this). Run it again to update the
-website. After a change of the scoring rules, score the homes again from your own computer:
-
-```
-gcloud auth application-default login
-BESTHOUSE_STORE=firestore BESTHOUSE_GCP_PROJECT=<project> npm run website-admin -- rescore
-```
+website. 
+**Changing the rules.** Change `RULES_VERSION` in `simulation/engine/index.js` and add the old name
+to `OLDER_RULES`. When the new version starts, the website scores every home it keeps again, from
+the saved layout, and the deployment script waits until that is done. A home that somebody opens
+before its turn is scored at once; the leaderboard shows homes as they are finished. Scores
+stay out of 1000 when a criterion is added. If saved layouts do not hold what it needs, let it
+return `notMeasured(...)` for them (see `simulation/engine/cleaning.js`).
 
 - Pages just read are remembered for a minute, to save on Firestore reads, so a change can take
   up to a minute to show everywhere.

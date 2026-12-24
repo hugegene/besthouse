@@ -3,7 +3,8 @@
 
 import { planSvg } from '../skills/besthouse/lib/schema/planSvg.js';
 import { describeScenario } from '../simulation/describe.js';
-import { RULES_VERSION } from '../simulation/engine/index.js';
+import { RULES_VERSION, TOTAL } from '../simulation/engine/index.js';
+import { ASSUMED_SHARE } from '../simulation/engine/scoring.js';
 import { TOILET_DASH_RULES as TOILET } from '../simulation/engine/toiletDash.js';
 import { DIRTY_LEGS_RULES as DIRTY } from '../simulation/engine/dirtyLegs.js';
 import { FRIDGE_RULES as FRIDGE } from '../simulation/engine/fridgeDelivery.js';
@@ -14,6 +15,7 @@ import { AIRCON_RULES as AIRCON } from '../simulation/engine/aircon.js';
 import { FUMES_RULES as FUMES } from '../simulation/engine/fumes.js';
 import { LAUNDRY_RULES as LAUNDRY } from '../simulation/engine/laundryTrek.js';
 import { DRYING_RULES as DRYING } from '../simulation/engine/dryingSun.js';
+import { DUST_RULES as DUST, LEGS_RULES as LEGS } from '../simulation/engine/cleaning.js';
 import { STANDARD_REFRIGERATOR, STANDARD_MATTRESS, LIMITS } from '../skills/besthouse/lib/schema/defaults.js';
 import { PLATFORM_NAMES, embedAddress } from './videoLinks.mjs';
 import { SUBMIT_LIMITS } from './clean.mjs';
@@ -27,8 +29,9 @@ const FLOOR = {
 const ICONS = {
   toilet_dash: '🚽', dirty_legs: '🦶', fridge_delivery: '🧊', mattress_delivery: '🛏️', daylight: '💡',
   sun: '🌅', aircon: '❄️', fumes: '🍳', laundry_trek: '🧺', drying_sun: '☀️',
+  dust_catchers: '🪶', floor_legs: '🤖',
 };
-const OUTCOME_WORD = { GOOD: 'good', BARELY: 'barely', FAIL: 'fail' };
+const OUTCOME_WORD = { GOOD: 'good', BARELY: 'barely', FAIL: 'fail', ASSUMED: 'assumed' };
 
 // A small picture of the layout: coloured rooms and walls, nothing else.
 export function miniPlan(house, size = 96) {
@@ -42,6 +45,8 @@ export function miniPlan(house, size = 96) {
   return `<svg class="mini" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="floor plan">${shapes}</svg>`;
 }
 
+// Said wherever a score is shown that holds points nobody measured.
+const assumedWords = (result) => { const n = result.scenarios.filter((s) => s.assumed).length; return n ? `${n} of ${result.scenarios.length} criteria assumed` : ''; };
 const bedroomsWord = (n) => (n === 0 ? 'studio' : `${n} bedroom${n === 1 ? '' : 's'}`);
 const factsLine = (row) => [bedroomsWord(row.bedrooms), `${Math.round(row.area)} m²`, row.kind === 'flat' ? 'flat' : 'house', row.origin === 'concept' ? 'concept design' : 'real home'];
 
@@ -107,7 +112,7 @@ export function leaderboardPage({ rows, total, counts, filters, page, pageSize, 
     <a class="row" href="/h/${esc(r.code)}">
       <span class="place">${r.place}</span>
       ${miniPlan(r.house, 72)}
-      <span class="who"><strong>${esc(r.name)}</strong><small>${factsLine(r).map(esc).join(' · ')}${r.videos ? ' · ▶ video' : ''}</small>${chips(r.result)}</span>
+      <span class="who"><strong>${esc(r.name)}</strong><small>${factsLine(r).map(esc).join(' · ')}${r.videos ? ' · ▶ video' : ''}${assumedWords(r.result) ? ` · ${assumedWords(r.result)}` : ''}</small>${chips(r.result)}</span>
       <span class="score"><b>${r.total}</b><small>/ ${r.max_total}</small></span>
     </a>`).join('')
     : `<p class="empty">No homes here yet. <a href="/join">Add the first one.</a></p>`;
@@ -120,8 +125,8 @@ export function leaderboardPage({ rows, total, counts, filters, page, pageSize, 
   const body = `
 <section class="hero">
   <h1>Can your home survive a normal day?</h1>
-  <p>Ten everyday disasters, one cartoon, a score out of 1000. Every home on this board was put through the same toilet dash, mattress delivery and air-conditioner repair.</p>
-  <p class="cta"><a class="button" href="/join">Add your home</a> <span>${counts.homes} home${counts.homes === 1 ? '' : 's'} ranked · average ${counts.average} / 1000</span></p>
+  <p>Ten everyday disasters, two cleaning checks, one cartoon, a score out of 1000. Every home on this board was put through the same toilet dash, mattress delivery and air-conditioner repair.</p>
+  <p class="cta"><a class="button" href="/join">Add your home</a> <span>${counts.homes} home${counts.homes === 1 ? '' : 's'} ranked · average ${counts.average} / ${TOTAL}</span></p>
 </section>
 <section class="board">
   <div class="filters">
@@ -130,13 +135,13 @@ export function leaderboardPage({ rows, total, counts, filters, page, pageSize, 
     ${pills('Type', 'kind', [['', 'All'], ['flat', 'Flats'], ['house', 'Houses']])}
     ${pills('Design', 'origin', [['', 'All'], ['real', 'Real homes'], ['concept', 'Concepts']])}
   </div>
-  <p class="legend"><span class="chip good"></span> good <span class="chip barely"></span> barely <span class="chip fail"></span> fail — one dot per scenario, in the order of the <a href="/rules">rules</a></p>
+  <p class="legend"><span class="chip good"></span> good <span class="chip barely"></span> barely <span class="chip fail"></span> fail <span class="chip assumed"></span> not measured, points assumed — one dot per criterion, in the order of the <a href="/rules">rules</a></p>
   <div class="rows">${list}</div>
   ${pager}
 </section>`;
   return layout({
     title: filters.order === 'worst' ? 'BestHouse — the worst homes for a normal day' : 'BestHouse — the leaderboard of homes that survive a normal day',
-    description: 'Homes ranked by ten everyday scenarios: toilet dash, dirty legs, refrigerator and mattress delivery, daylight, sun, air-conditioner repair, cooking fumes, the laundry trek and sunshine for the washing.',
+    description: 'Homes ranked by everyday tests: toilet dash, dirty legs, refrigerator and mattress delivery, daylight, sun, air-conditioner repair, cooking fumes, the laundry trek and sunshine for the washing.',
     body, nonce, site, path: '/', active: 'board',
   });
 }
@@ -160,7 +165,7 @@ function shareBar(row, site) {
 
 export function housePage({ row, rank, videos, site, nonce }) {
   const { house, result } = row;
-  const sorted = result.scenarios.slice().sort((a, b) => a.points / a.maxPoints - b.points / b.maxPoints);
+  const sorted = result.scenarios.filter((s) => !s.assumed).sort((a, b) => a.points / a.maxPoints - b.points / b.maxPoints);
   const worst = sorted[0], best = sorted[sorted.length - 1];
   const title = `${row.name} scored ${result.total} / ${result.maxTotal} on BestHouse`;
   const description = `Best: ${best.title} (${best.points} / ${best.maxPoints}). Worst: ${worst.title} (${worst.points} / ${worst.maxPoints}). ${describeScenario(worst)}`;
@@ -172,7 +177,6 @@ export function housePage({ row, rank, videos, site, nonce }) {
       <p class="points"><b>${s.points}</b> / ${s.maxPoints} points</p>
       <p>${esc(describeScenario(s))}</p>
     </article>`).join('');
-
   const videoBlock = videos.length
     ? `<section class="videos"><h2>Posted videos</h2><div class="videogrid">${videos.map((v) => (embedAddress(v)
       ? `<div class="embed"><iframe src="${esc(embedAddress(v))}" title="Video of this home on ${esc(PLATFORM_NAMES[v.platform])}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
@@ -189,6 +193,7 @@ export function housePage({ row, rank, videos, site, nonce }) {
     <p class="total"><b>${result.total}</b><span>/ ${result.maxTotal}</span></p>
     <p class="rank">${rank ? `Number <b>${rank.rank}</b> of ${rank.of} on the <a href="/">leaderboard</a>` : 'Not listed on the leaderboard (only people with this link see it)'}</p>
     ${chips(result)}
+    ${assumedWords(result) ? `<p class="code">${assumedWords(result)}: the grey ones need a furnished 3D model, and get <a href="/rules">a fixed ${ASSUMED_SHARE * 100} %</a> of their points.</p>` : ''}
     <p class="code">Home code <code>${esc(row.code)}</code> · <a href="/api/houses/${esc(row.code)}/house.json">house.json</a></p>
     ${shareBar(row, site)}
   </div>
@@ -277,12 +282,20 @@ export function rulesPage({ site, nonce }) {
       `Hours of direct sunlight a day on the washing, averaged over the year. The drying rack must stand within ${DRYING.nextTo} m of a window or an opening to the open air. Every home is tested under the same standard sun, the sun of the equator; nearby buildings are ignored.`,
       `${DRYING.goodHours} hours or more`, `${DRYING.barelyHours} to ${DRYING.goodHours} hours`, `less than ${DRYING.barelyHours} hour, or not next to a window or opening`],
   ];
+  rows.push(
+    ['dust_catchers', 'Dust catchers', DUST.maxPoints,
+      'Needs a furnished 3D model. Number of exposed flat or slanted surfaces, apart from the floor: table tops, shelves, seats, the tops of cupboards. Surfaces steeper than 60°, smaller than 10 by 10 cm, or behind closed doors do not count. Surfaces that join at the same height count as one.',
+      `up to ${DUST.good}`, `up to ${DUST.barely}`, 'more'],
+    ['floor_legs', 'Legs on the floor', LEGS.maxPoints,
+      'Needs a furnished 3D model. Number of furniture legs standing on the floor, each at most 15 cm wide, that a cleaning robot has to go around. A solid base, such as a cupboard standing flat on the floor, is not a leg. Yards and balconies are left out.',
+      `up to ${LEGS.good}`, `up to ${LEGS.barely}`, 'more'],
+  );
   const total = rows.reduce((sum, r) => sum + r[2], 0);
   const body = `
 <section class="text">
   <h1>How scoring works</h1>
-  <p>Every home is put through the same ten scenarios. Each scenario measures <strong>one number on the home's worst case</strong>, compares it with two limits, and ends <span class="word good">GOOD</span>, <span class="word barely">BARELY</span> or <span class="word fail">FAIL</span>.</p>
-  <p>Points inside an outcome slide with the number: FAIL earns 0 to 39 % of the scenario's points, BARELY 40 to 69 %, GOOD 70 to 100 %. The ten scenarios add up to ${total} points.</p>
+  <p>Every home is put through the same ten scenarios and two cleaning checks. Each of them measures <strong>one number on the home's worst case</strong>, compares it with two limits, and ends <span class="word good">GOOD</span>, <span class="word barely">BARELY</span> or <span class="word fail">FAIL</span>.</p>
+  <p>Points inside an outcome slide with the number: FAIL earns 0 to 39 % of the scenario's points, BARELY 40 to 69 %, GOOD 70 to 100 %. The ${rows.length} criteria add up to ${total} points, which are then brought to a score out of ${TOTAL}.</p>
   <p>There is no randomness. The same layout always gets the same score, and this website works every score out again itself from the layout it is sent, so a score cannot be made up.</p>
 </section>
 <section>
@@ -298,6 +311,12 @@ export function rulesPage({ site, nonce }) {
       </dl>
     </article>`).join('')}
   </div>
+</section>
+<section class="text">
+  <h2>One score for floor plans and 3D models</h2>
+  <p>A floor plan does not show every surface and furniture leg. The two cleaning criteria are measured only in homes sent as a <strong>furnished 3D model</strong>; the BestHouse skill counts them on the sender's computer. A criterion that cannot be measured is not left out and not zero: it gets a fixed <strong>${ASSUMED_SHARE * 100} of 100 points</strong>, the lowest BARELY, and is shown in grey.</p>
+  <p><code>score = ${TOTAL} × (points earned + points assumed) ÷ ${total}</code></p>
+  <p>Example: a floor plan that earns 757 points in the ten scenarios gets 757 + 2 × ${ASSUMED_SHARE * 100} = ${757 + 200 * ASSUMED_SHARE}, and ${TOTAL} × ${757 + 200 * ASSUMED_SHARE} ÷ ${total} = <strong>${Math.round((TOTAL * (757 + 200 * ASSUMED_SHARE)) / total)}</strong>. Sent as a 3D model that earns more than ${200 * ASSUMED_SHARE} points for cleaning, it scores higher. When a criterion is added, scores stay out of ${TOTAL}.</p>
 </section>
 <section class="text">
   <h2>Why no home scores 1000 easily</h2>
@@ -318,7 +337,7 @@ export function rulesPage({ site, nonce }) {
   </ul>
   <p>These are cartoon rules for fun, tuned to be fair between homes. A score is not building, safety or energy advice.</p>
 </section>`;
-  return layout({ title: 'BestHouse — how scoring works', description: 'The ten scenarios, what each one measures, and the limits for GOOD, BARELY and FAIL.', body, nonce, site, path: '/rules', active: 'rules' });
+  return layout({ title: 'BestHouse — how scoring works', description: 'The criteria, what each one measures, and the limits for GOOD, BARELY and FAIL.', body, nonce, site, path: '/rules', active: 'rules' });
 }
 
 // ---------------------------------------------------------------- how to add a home
@@ -342,7 +361,7 @@ export function joinPage({ site, nonce, repo }) {
 <section class="text">
   <h2>What is sent and kept</h2>
   <ul>
-    <li><strong>Only the layout</strong>: rooms, doors, windows, furniture positions, which way is north, which storey, and the name you gave it. The picture or 3D model you started from never leaves your computer.</li>
+    <li><strong>Only the layout</strong>: rooms, doors, windows, furniture positions, which way is north, which storey, and the name you gave it. From a furnished 3D model also the size and place of each surface to dust and each furniture leg. The picture or 3D model you started from never leaves your computer.</li>
     <li>No account, no email address, and no record of who sent it.</li>
     <li>The name is public. Do not use a person's name or a street address.</li>
     <li>Every scored home is on the public leaderboard. Say <em>“Take my home off the leaderboard”</em> and only people with its link can see it.</li>

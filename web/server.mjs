@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { RULES_VERSION } from '../simulation/engine/index.js';
+import { RULES_VERSION, OLDER_RULES } from '../simulation/engine/index.js';
 import { openStore, storeFromSettings } from './store.mjs';
 import { VIDEO_DEFAULTS, VIDEO_SHAPES } from '../simulation/player/videoSettings.js';
 import { makeScorer } from './scorer.mjs';
@@ -118,12 +118,50 @@ export async function startWebsite({
   const report = (house, result, code) => ({ ...slim(result), caption: captionText(house, result, `${site}/h/${code}`) });
   const slim = (result) => ({
     total: result.total, maxTotal: result.maxTotal, rulesVersion: result.rulesVersion,
-    scenarios: result.scenarios.map((s) => ({ id: s.id, title: s.title, outcome: s.outcome, points: s.points, maxPoints: s.maxPoints, measured: s.measured, says: describeScenario(s) })),
+    scenarios: result.scenarios.map((s) => ({ id: s.id, title: s.title, outcome: s.outcome, points: s.points, maxPoints: s.maxPoints, ...(s.assumed ? { assumed: true } : {}), measured: s.measured, says: describeScenario(s) })),
   });
+
+  // ---- after the rules change, every home is scored again from the layout that was kept
+  let closing = false;
+  const unscorable = new Set(); // homes that no longer pass the checks keep their old score
+  const atWork = new Map();
+  const rescore = (code, house) => {
+    if (!atWork.has(code)) {
+      atWork.set(code, (async () => {
+        const { errors, result } = await scorer.score(house);
+        if (errors.length) { unscorable.add(code); console.error(`${code} no longer passes the checks: ${errors[0]}`); } else await store.saveScore(code, result);
+      })().finally(() => atWork.delete(code)));
+    }
+    return atWork.get(code);
+  };
+  const waiting = async () => (await store.outdated(RULES_VERSION, OLDER_RULES)).filter((h) => !unscorable.has(h.code));
+  let round = null;
+  const rescoreAll = () => {
+    round ??= (async () => {
+      let done = 0;
+      for (const h of await waiting()) {
+        if (closing) break;
+        try { await rescore(h.code, h.house); done++; } catch (err) {
+          if (err.code === 'TOO_SLOW') unscorable.add(h.code);
+          else if (err.code === 'BUSY') await new Promise((r) => { setTimeout(r, 2000); });
+          console.error(`${h.code} could not be scored again: ${err.message}`);
+        }
+      }
+      if (done) console.log(`${done} homes scored again under rules ${RULES_VERSION}`);
+    })().finally(() => { round = null; });
+    return round;
+  };
+  // One home with its score. Somebody asking for a home that still waits for its turn gets it scored now.
+  const homeWithScore = async (code) => {
+    const row = await store.getHouse(code, RULES_VERSION);
+    if (!row || row.result || row.hidden || unscorable.has(code) || (row.rules_version && !OLDER_RULES.includes(row.rules_version))) return row;
+    try { await rescore(code, row.house); } catch (err) { throw err.code === 'BUSY' ? new Problem(503, 'this home is being scored again under new rules; try again in a minute') : err; }
+    return store.getHouse(code, RULES_VERSION);
+  };
   // A home that visitors may see: it exists, was not taken down, and has a score under the current rules.
   const visible = async (code) => {
     if (!CODE.test(code)) return null;
-    const row = await store.getHouse(code, RULES_VERSION);
+    const row = await homeWithScore(code);
     return row && !row.hidden && row.result ? row : null;
   };
 
@@ -251,10 +289,20 @@ export async function startWebsite({
       }
       if (p === '/api/leaderboard') {
         const board = await store.leaderboard({ rulesVersion: RULES_VERSION, limit: 100 });
-        return json(req, res, 200, { rulesVersion: RULES_VERSION, homes: board.total, top: board.rows.map((r) => ({ place: r.place, code: r.code, url: `${site}/h/${r.code}`, name: r.name, total: r.total, bedrooms: r.bedrooms, kind: r.kind, origin: r.origin })) });
+        return json(req, res, 200, { rulesVersion: RULES_VERSION, homes: board.total, top: board.rows.map((r) => ({ place: r.place, code: r.code, url: `${site}/h/${r.code}`, name: r.name, total: r.total, assumed: r.result.scenarios.filter((s) => s.assumed).length, bedrooms: r.bedrooms, kind: r.kind, origin: r.origin })) });
       }
       if (p.startsWith('/api/')) throw new Problem(404, 'not found');
       return html(req, res, 404, messagePage({ site, nonce, title: 'Page not found', text: 'There is nothing at this address.' }), nonce);
+    }
+
+    // ---- after an update: works for up to 20 seconds and says how many homes are still waiting.
+    // It only ever does what the website would do by itself, so anybody may ask.
+    if (req.method === 'POST' && p === '/api/rescore') {
+      if (!allow(req, 'rescore', 600)) throw new Problem(429, 'asked too often; try again later');
+      let timer;
+      await Promise.race([rescoreAll(), new Promise((r) => { timer = setTimeout(r, 20_000); })]);
+      clearTimeout(timer);
+      return json(req, res, 200, { rulesVersion: RULES_VERSION, left: (await waiting()).length, leftOut: unscorable.size });
     }
 
     // ---- a new home
@@ -270,7 +318,7 @@ export async function startWebsite({
       const hash = layoutHash(house);
       const existing = await store.findByHash(hash);
       if (existing) {
-        const row = await store.getHouse(existing, RULES_VERSION);
+        const row = await homeWithScore(existing);
         if (row.hidden) throw new Problem(403, 'this layout was taken down from the website');
         return json(req, res, 200, { duplicate: true, message: 'this exact layout is already on BestHouse', code: row.code, url: `${site}/h/${row.code}`, listed: !!row.listed, rank: await store.rankOf(row.code, RULES_VERSION), ...(row.result ? report(row.house, row.result, row.code) : {}) });
       }
@@ -344,9 +392,10 @@ export async function startWebsite({
   const actual = server.address().port;
   if (!site) site = `http://localhost:${actual}`;
   site = site.replace(/\/+$/, '');
+  rescoreAll().catch((err) => console.error(err)); // does nothing when the rules have not changed
   return {
     server, store, port: actual, origin: `http://127.0.0.1:${actual}`, site,
-    close: () => new Promise((resolve) => { clearInterval(sweep); server.close(async () => { await store.close(); resolve(); }); server.closeAllConnections?.(); }),
+    close: () => new Promise((resolve) => { closing = true; clearInterval(sweep); server.close(async () => { await round?.catch(() => {}); await store.close(); resolve(); }); server.closeAllConnections?.(); }),
   };
 }
 

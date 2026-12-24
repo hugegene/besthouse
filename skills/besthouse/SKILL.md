@@ -7,7 +7,8 @@ compatibility: Needs Node.js 20 or newer and Google Chrome or Chromium on the co
 # BestHouse
 
 BestHouse puts a home through ten everyday scenarios and shows what happens as a cartoon.
-Each scenario ends GOOD, BARELY or FAIL, and the home gets a score out of 1000.
+Each scenario ends GOOD, BARELY or FAIL. Two more criteria, about cleaning, are measured only in
+a furnished 3D model. Together they give a score out of 1000.
 
 It is a cartoon for fun. Never present a score as building, safety or energy advice.
 
@@ -16,7 +17,7 @@ It is a cartoon for fun. Never present a score as building, safety or energy adv
 ```
  the person's computer (you, with this skill)              the BestHouse website
 +----------------------+     +------------+     +--------------------------------+
-| floor-plan picture,  | (1) | house.json | (3) | scores the ten scenarios,      |
+| floor-plan picture,  | (1) | house.json | (3) | scores the twelve criteria,    |
 | 3D model file,       |---->| rooms,     |---->| makes the home's page with the |
 | or a house.json file |read | doors,     |send | cartoon replay                 |
 +----------------------+     | windows,   |     +--------------------------------+
@@ -118,13 +119,28 @@ node "${CLAUDE_SKILL_DIR}/scripts/model.mjs" besthouse-out/<name>.json --out bes
 It opens in Blender and other 3D viewers. If it fails, say so and carry on: the score does not
 need it.
 
+- **Only when the person gave you a furnished 3D model:** count what there is to clean, after the
+  rooms are final. Two of the twelve criteria (dust catchers, legs on the floor) need it:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/measure.mjs" besthouse-out/<name>.json <model file>
+```
+
+Give it the same `--up`, `--scale` and `--floor` as `import.mjs`. It counts the surfaces that
+catch dust and the furniture legs on the floor, and writes them into `house.json` as `cleaning`.
+Never write or change these numbers yourself, and never make them up for a floor plan: without
+them the two criteria are marked ASSUMED and get a fixed 40 % of their points. If the counts look absurd next to
+the picture of the model, say so. Run it before the first sending: the same home sent again with
+counts becomes a second entry.
+
 ## Step 4: send it and get the score
 
 Before the first sending in a session, tell the person plainly and wait for a yes (a request
 such as "score it on the BestHouse website", made after knowing this, is a yes):
 
 - **What is sent:** the layout only (rooms, doors, windows, furniture positions, north,
-  storey) and the name of the home, to the BestHouse website. The picture or 3D model it was
+  storey), the name of the home and, from a furnished 3D model, the size and place of each
+  surface to dust and each furniture leg, to the BestHouse website. The picture or 3D model it was
   read from is not sent.
 - **Who can see it:** everyone. A scored home goes on the public leaderboard automatically, with
   its name, layout and score. The name must not be a person's name or a street address.
@@ -157,8 +173,9 @@ Give, in this order:
 
 1. The address of the home's page: the replay is there, and **Save video** makes a video file
    in their browser, horizontal or vertical.
-2. The total score, the place on the leaderboard, and the table of ten scenarios with outcome and points.
-3. One sentence each for the two scenarios that earned the smallest share of their points,
+2. The total score, the place on the leaderboard, and the table of twelve criteria with
+   outcome and points. If two are ASSUMED, say that a furnished 3D model would measure them.
+3. One sentence each for the two measured criteria that earned the smallest share of their points,
    using the website's own sentences. `${CLAUDE_SKILL_DIR}/references/scenarios.md` lists what
    improves each one.
 4. Where the 3D model file (`<name>.glb`) is.
@@ -185,6 +202,8 @@ their name or address into the files or the caption unless they ask for it.
 
 ## Limits to be honest about
 
+- The two cleaning counts depend on how the 3D model was drawn: a model without small objects
+  or without table legs scores better than the real home would.
 - One storey is simulated. For a home with several storeys, use the main living storey
   and say so.
 - Walls are straight. Curved walls must be drawn as a few straight pieces.

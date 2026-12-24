@@ -10,3 +10,10 @@ export function bandPoints(maxPoints, outcome, quality) {
   const [lo, hi] = BANDS[outcome];
   return Math.round(maxPoints * (lo + (hi - lo) * clamp01(quality)));
 }
+
+// What a criterion gets when it cannot be measured from what was sent: the lowest BARELY, so
+// "not known, taken as just acceptable". See index.js for why.
+export const ASSUMED_SHARE = 0.4;
+export function notMeasured(base, maxPoints, reason) {
+  return { ...base, maxPoints, outcome: 'ASSUMED', assumed: true, points: Math.round(maxPoints * ASSUMED_SHARE), measured: { reason }, cues: null };
+}

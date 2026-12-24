@@ -17,6 +17,7 @@ try {
   const { house } = await (await fetch('/__besthouse/data.json')).json();
   const height = house.levels[0].ceilingHeight ?? 2.6;
   const built = buildHouseScene(house, { wallHeight: height });
+  built.group.name = 'besthouse-drawn-from-plan'; // its furniture is made up, so it must not be counted (measure.js)
   const buffer = await new GLTFExporter().parseAsync(built.group, { binary: true });
   const bytes = new Uint8Array(buffer);
   let text = '';

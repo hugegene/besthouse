@@ -81,6 +81,22 @@ for (const [kind, open, skip] of kinds) {
   });
 }
 
+for (const [kind, open, skip] of kinds) {
+  test(`${kind}: homes with a score under older rules are found`, { skip }, async () => {
+    const store = open();
+    try {
+      for (const n of [1, 2, 3]) await store.addHouse(home(n), result(100 * n));
+      assert.equal((await store.outdated(RULES, ['rules-0'])).length, 0);
+      const waiting = async () => (await store.outdated('rules-2', ['rules-0', RULES])).map((h) => h.code).sort().join(' ');
+      assert.equal(await waiting(), 'home1 home2 home3');
+      await store.saveScore('home2', result(1, 'rules-2'));
+      assert.equal(await waiting(), 'home1 home3');
+    } finally {
+      await store.close();
+    }
+  });
+}
+
 test('firestore: two servers sent the same layout at the same moment keep only one', { skip: !emulator && 'the Firestore emulator is not running' }, async () => {
   const prefix = `r${process.pid}x${Date.now()}_`;
   const a = openFirestore({ projectId: 'demo-besthouse', prefix }), b = openFirestore({ projectId: 'demo-besthouse', prefix });
