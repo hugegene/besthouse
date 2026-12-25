@@ -13,7 +13,7 @@
 // site.json in the skill folder.
 //
 // What is sent: the layout only (rooms, doors, windows, furniture, north, storey, the counted
-// surfaces and legs when there are any, and the name given to the home). Never the picture or 3D model it was read from.
+// surfaces, legs and cabinets when there are any, and the name given to the home). Never the picture or 3D model it was read from.
 // Beside the house file it keeps <name>-submission.json: the home's page address and the
 // edit key that allows changing or removing it later.
 
@@ -99,7 +99,7 @@ if (options.remove) {
     console.error('Fix these before sending the home.');
     process.exit(1);
   }
-  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey${house.cleaning ? ', surfaces to dust, furniture legs' : ''}) to ${site}, to be scored and shown on its public leaderboard`);
+  console.log(`sending the layout of "${house.name}" (rooms, doors, windows, furniture, north, storey${house.cleaning ? ', surfaces to dust, furniture legs' : ''}${house.cabinets ? ', cabinets' : ''}) to ${site}, to be scored and shown on its public leaderboard`);
   const { data } = await ask('POST', '/api/houses', {
     house,
     listed: true,

@@ -137,7 +137,7 @@ export function shareCard(house, result) {
   centred('BESTHOUSE', 70 * S, 7 * S, INK);
   centred(String(result.total), 170 * S, 26 * S, INK);
   centred(`/ ${result.maxTotal}`, 380 * S, 9 * S, GREY);
-  const n = result.scenarios.length, gap = Math.min(50 * S, (rightW - 36 * S) / (n - 1)), r0 = 18 * S, x0 = right + (rightW - (n - 1) * gap) / 2;
+  const n = result.scenarios.length, gap = Math.min(50 * S, (rightW - 36 * S) / (n - 1)), r0 = Math.min(18 * S, gap * 0.42), x0 = right + (rightW - (n - 1) * gap) / 2;
   result.scenarios.forEach((s, i) => g.circle(x0 + i * gap, 520 * S, r0, OUTCOME[s.outcome] || [206, 212, 218]));
   return toPng(halve(g));
 }

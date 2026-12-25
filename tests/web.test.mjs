@@ -60,7 +60,7 @@ test('a home is scored again by the website, gets a page, and the same layout is
   assert.match(sent.data.code, /^[2-9a-hj-km-np-z]{6}$/);
   assert.ok(sent.data.editKey.length >= 30);
   assert.deepEqual(sent.data.rank, { rank: 1, of: 1 });
-  assert.equal(sent.data.scenarios.length, 12);
+  assert.equal(sent.data.scenarios.length, 13);
 
   const home = await page(`/h/${sent.data.code}`);
   assert.equal(home.status, 200);
@@ -425,20 +425,22 @@ test('floor plans and 3D models share one leaderboard, and assumed points are sh
   const house = good();
   house.storey = 13; // a home of its own
   const plain = await call('POST', '/api/houses', { house });
-  assert.equal(plain.data.scenarios.filter((s) => s.assumed).length, 2);
-  assert.match((await page(`/h/${plain.data.code}`)).text, /2 of 12 criteria assumed/);
+  assert.equal(plain.data.scenarios.filter((s) => s.assumed).length, 3);
+  assert.match((await page(`/h/${plain.data.code}`)).text, /3 of 13 criteria assumed/);
   const room = house.levels[0].rooms[0].id, at = house.levels[0].rooms[0].outline[0];
   house.cleaning = { source: '3d-model', surfaces: Array.from({ length: 12 }, () => ({ room, at, height: 0.7, area: 0.5 })), legs: Array.from({ length: 9 }, () => ({ room, at, size: 0.05 })) };
+  house.cabinets = Array.from({ length: 14 }, () => ({ room, at, size: [0.6, 0.6], bottom: 0, top: 0.9 }));
   const sent = await call('POST', '/api/houses', { house });
   assert.equal(sent.status, 201, 'the same layout with counts is a new entry');
   assert.ok(sent.data.total > plain.data.total);
   assert.equal(sent.data.maxTotal, 1000);
   assert.match(sent.data.scenarios[11].says, /9 legs/);
+  assert.match(sent.data.scenarios[12].says, /14 cabinets/);
   assert.doesNotMatch((await page(`/h/${sent.data.code}`)).text, /criteria assumed/);
   const { top } = (await call('GET', '/api/leaderboard', undefined, {})).data;
   const row = (code) => top.findIndex((h) => h.code === code);
   assert.ok(row(sent.data.code) >= 0 && row(sent.data.code) < row(plain.data.code));
-  assert.equal(top[row(plain.data.code)].assumed, 2);
+  assert.equal(top[row(plain.data.code)].assumed, 3);
 });
 
 test('the skill holds no scoring and no animation', () => {

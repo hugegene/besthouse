@@ -12,6 +12,7 @@ export const SUBMIT_LIMITS = {
   span: 30, // meters across, each way: bigger homes take too long to score
   nameLength: 60,
   counted: 400, // surfaces, and legs
+  cabinets: 150,
 };
 
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
@@ -98,6 +99,13 @@ export function cleanHouse(raw) {
       })),
       legs: listOf(raw.cleaning.legs, 'legs', SUBMIT_LIMITS.counted).map((l) => ({ ...spot(l, 'a leg'), size: num(l?.size, 'a leg "size"', 0, 1) })),
     };
+    // listed from the same model and checked by measure.mjs; without a furnished model they mean nothing
+    if (raw.cabinets !== undefined && raw.cabinets !== null) {
+      house.cabinets = listOf(raw.cabinets, 'cabinets', SUBMIT_LIMITS.cabinets).map((c) => ({
+        ...spot(c, 'a cabinet'), size: Array.isArray(c?.size) && c.size.length === 2 ? c.size.map((v) => num(v, 'a cabinet "size"', 0.1, 10)) : bad('a cabinet "size" must be a pair of numbers'),
+        bottom: num(c?.bottom, 'a cabinet "bottom"', -1, 6), top: num(c?.top, 'a cabinet "top"', 0, 6),
+      }));
+    }
   }
   if (problems.length) return { house: null, problems };
 

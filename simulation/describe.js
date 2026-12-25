@@ -50,6 +50,8 @@ export function describeScenario(s) {
       return `${plural(m.count, 'surface')} to dust, ${m.squareMeters} m² together; most of them (${m.inRoom}) in "${m.room}".`;
     case 'floor_legs':
       return m.count > 0 ? `A cleaning robot has to go around ${plural(m.count, 'leg')}; most of them (${m.inRoom}) in "${m.room}".` : 'Nothing stands on legs, so a cleaning robot only has to go around whole pieces of furniture.';
+    case 'cabinets':
+      return m.count > 0 ? `${plural(m.count, 'cabinet')} to put things away in; most of them (${m.inRoom}) in "${m.room}".` : 'No cabinets at all: everything this home owns lies around.';
     default:
       return '';
   }

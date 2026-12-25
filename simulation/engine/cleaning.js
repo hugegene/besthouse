@@ -17,7 +17,7 @@ function fewer(base, rules, count, measured) {
   else { outcome = 'FAIL'; quality = (3 * rules.barely - count) / (2 * rules.barely); }
   return { ...base, maxPoints: rules.maxPoints, outcome, points: bandPoints(rules.maxPoints, outcome, quality), measured: { count, ...measured }, cues: null };
 }
-const busiest = (items) => {
+export const busiest = (items) => {
   const rooms = new Map();
   for (const i of items) rooms.set(i.room, (rooms.get(i.room) || 0) + 1);
   const [room, inRoom] = [...rooms].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] || [null, 0];
@@ -25,7 +25,7 @@ const busiest = (items) => {
 };
 
 // What was counted, or null: a floor plan, or a model without furniture to speak of.
-const counted = (house) => (house.cleaning && house.cleaning.surfaces.length >= FEWEST ? house.cleaning : null);
+export const counted = (house) => (house.cleaning && house.cleaning.surfaces.length >= FEWEST ? house.cleaning : null);
 const UNKNOWN = 'not measured, because only a furnished 3D model shows this';
 
 export function scoreDustCatchers(house) {

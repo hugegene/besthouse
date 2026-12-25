@@ -44,6 +44,25 @@ try {
     }
   };
   visit(holder);
+  // Things named like a cabinet, wherever they sit in the file: the list above shows a kitchen as
+  // one thing. A group is split only into parts that stand apart from each other.
+  const STORAGE = /cabinet|cupboard|wardrobe|closet|armoire|dresser|drawers|sideboard|credenza|pantry|vanity|night_?stand|bedside|locker/i;
+  const PART = /(door|handle|knob|hinge|leg|foot|panel|shelf|front|back|side|top)s?[\s_.\-]*(l|r|left|right)?[\s_.\-]*\d*$/i;
+  const boxOf = (o) => new THREE.Box3().setFromObject(o);
+  const volume = (b) => { const s = b.getSize(new THREE.Vector3()); return s.x * s.y * s.z; };
+  const apart = (list) => list.every((a, i) => list.slice(i + 1).every((b) => {
+    const A = boxOf(a), B = boxOf(b);
+    return !A.intersectsBox(B) || volume(A.clone().intersect(B)) < 0.2 * Math.min(volume(A), volume(B));
+  }));
+  const storageIn = (parent) => parent.children.flatMap((o) => {
+    const inside = storageIn(o);
+    if (!STORAGE.test(o.name) || PART.test(o.name)) return inside;
+    return inside.length > 1 && apart(inside) ? inside : [o];
+  });
+  const storage = storageIn(holder).map((o) => {
+    const b = boxOf(o), s = b.getSize(new THREE.Vector3()), p = plan(b.getCenter(new THREE.Vector3()));
+    return { name: o.name, at: p.map(r2), size: [r2(s.x), r2(s.z)], bottom: r2(b.min.y - floor), top: r2(b.max.y - floor) };
+  }).filter((o) => o.size.every(Number.isFinite));
   objects.sort((a, b) => b.size[0] * b.size[1] - a.size[0] * a.size[1]);
 
   // ---- horizontal cuts through everything, as line pieces on the plan
@@ -218,6 +237,7 @@ try {
       ],
       objects: limit(objects, 150),
       objectsLeftOut: Math.max(0, objects.length - 150),
+      storageNames: limit(storage, 150),
       cutLow: limit(lowCut, 400),
       cutHigh: limit(highCut, 400),
       piecesLeftOut: Math.max(0, lowCut.length - 400) + Math.max(0, highCut.length - 400),

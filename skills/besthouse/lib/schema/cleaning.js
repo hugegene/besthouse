@@ -9,6 +9,7 @@
 
 import { levelWalls, mainLevel, roomAt, distPointSegment } from './geometry.js';
 import { OUTDOOR_ROOM_TYPES } from './defaults.js';
+import { checkCabinets } from './cabinets.js';
 
 export const CLEANING_LIMITS = {
   cell: 0.05, // meters, the size of a cube
@@ -154,6 +155,24 @@ export function measureCleaning(triangles, house) {
     }
   }
 
+  // How much of the inside of a cabinet the air reaches; its outermost cubes are left out.
+  const airShare = (c) => {
+    const col = column(c.at[0], c.at[1]);
+    if (col < 0 || roomOf[col] < 0) return null;
+    const range = (from, to) => { const mid = (from + to) / 2; return [Math.min(from + C, mid), Math.max(to - C, mid)]; };
+    const [x0, x1] = range(c.at[0] - c.size[0] / 2, c.at[0] + c.size[0] / 2), [y0, y1] = range(c.at[1] - c.size[1] / 2, c.at[1] + c.size[1] / 2);
+    const [z0, z1] = range(c.bottom - floors[roomOf[col]], c.top - floors[roomOf[col]]);
+    let open = 0, all = 0;
+    for (let z = z0; z <= z1 + 1e-6; z += C) for (let y = y0; y <= y1 + 1e-6; y += C) for (let x = x0; x <= x1 + 1e-6; x += C) {
+      const at = column(x, y), k = cube(z);
+      if (at < 0 || k < 0 || k >= nz) continue;
+      all++;
+      if (air[k * plane + at]) open++;
+    }
+    return all ? open / all : 1;
+  };
+  const cabinets = Array.isArray(house.cabinets) ? checkCabinets(house.cabinets, house, airShare) : null;
+
   // Dusty cubes: they hold a piece that is not too steep, with open air right above it.
   const steepest = Math.cos((L.steepest * Math.PI) / 180);
   const dusty = new Map(); // cube -> { area, slanted, height }
@@ -209,6 +228,7 @@ export function measureCleaning(triangles, house) {
   return {
     cleaning: { source: '3d-model', surfaces: surfaces.slice(0, L.most), legs: legs.slice(0, L.most) },
     found: { surfaces: surfaces.length, legs: legs.length },
+    ...(cabinets ? { cabinets } : {}), // only when house.json lists them
   };
 }
 

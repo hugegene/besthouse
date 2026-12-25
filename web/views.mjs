@@ -16,6 +16,7 @@ import { FUMES_RULES as FUMES } from '../simulation/engine/fumes.js';
 import { LAUNDRY_RULES as LAUNDRY } from '../simulation/engine/laundryTrek.js';
 import { DRYING_RULES as DRYING } from '../simulation/engine/dryingSun.js';
 import { DUST_RULES as DUST, LEGS_RULES as LEGS } from '../simulation/engine/cleaning.js';
+import { CABINET_RULES as CABINETS } from '../simulation/engine/storage.js';
 import { STANDARD_REFRIGERATOR, STANDARD_MATTRESS, LIMITS } from '../skills/besthouse/lib/schema/defaults.js';
 import { PLATFORM_NAMES, embedAddress } from './videoLinks.mjs';
 import { SUBMIT_LIMITS } from './clean.mjs';
@@ -29,7 +30,7 @@ const FLOOR = {
 const ICONS = {
   toilet_dash: '🚽', dirty_legs: '🦶', fridge_delivery: '🧊', mattress_delivery: '🛏️', daylight: '💡',
   sun: '🌅', aircon: '❄️', fumes: '🍳', laundry_trek: '🧺', drying_sun: '☀️',
-  dust_catchers: '🪶', floor_legs: '🤖',
+  dust_catchers: '🪶', floor_legs: '🤖', cabinets: '🗄️',
 };
 const OUTCOME_WORD = { GOOD: 'good', BARELY: 'barely', FAIL: 'fail', ASSUMED: 'assumed' };
 
@@ -125,7 +126,7 @@ export function leaderboardPage({ rows, total, counts, filters, page, pageSize, 
   const body = `
 <section class="hero">
   <h1>Can your home survive a normal day?</h1>
-  <p>Ten everyday disasters, two cleaning checks, one cartoon, a score out of 1000. Every home on this board was put through the same toilet dash, mattress delivery and air-conditioner repair.</p>
+  <p>Ten everyday disasters, three checks of the furniture, one cartoon, a score out of 1000. Every home on this board was put through the same toilet dash, mattress delivery and air-conditioner repair.</p>
   <p class="cta"><a class="button" href="/join">Add your home</a> <span>${counts.homes} home${counts.homes === 1 ? '' : 's'} ranked · average ${counts.average} / ${TOTAL}</span></p>
 </section>
 <section class="board">
@@ -289,12 +290,15 @@ export function rulesPage({ site, nonce }) {
     ['floor_legs', 'Legs on the floor', LEGS.maxPoints,
       'Needs a furnished 3D model. Number of furniture legs standing on the floor, each at most 15 cm wide, that a cleaning robot has to go around. A solid base, such as a cupboard standing flat on the floor, is not a leg. Yards and balconies are left out.',
       `up to ${LEGS.good}`, `up to ${LEGS.barely}`, 'more'],
+    ['cabinets', 'Cabinets', CABINETS.maxPoints,
+      `Needs a furnished 3D model. Number of closed cabinets: kitchen units, wardrobes, cupboards, chests of drawers, bathroom and television cabinets. More cabinets mean more storage; ${CABINETS.full} or more earn every point. Each separately drawn cabinet counts once, whatever its size. Open shelves, refrigerators and washing machines do not count, and yards and balconies are left out.`,
+      `${CABINETS.good} or more`, `${CABINETS.barely} to ${CABINETS.good - 1}`, 'fewer'],
   );
   const total = rows.reduce((sum, r) => sum + r[2], 0);
   const body = `
 <section class="text">
   <h1>How scoring works</h1>
-  <p>Every home is put through the same ten scenarios and two cleaning checks. Each of them measures <strong>one number on the home's worst case</strong>, compares it with two limits, and ends <span class="word good">GOOD</span>, <span class="word barely">BARELY</span> or <span class="word fail">FAIL</span>.</p>
+  <p>Every home is put through the same ten scenarios and three checks of the furniture. Each of them measures <strong>one number on the home's worst case</strong>, compares it with two limits, and ends <span class="word good">GOOD</span>, <span class="word barely">BARELY</span> or <span class="word fail">FAIL</span>.</p>
   <p>Points inside an outcome slide with the number: FAIL earns 0 to 39 % of the scenario's points, BARELY 40 to 69 %, GOOD 70 to 100 %. The ${rows.length} criteria add up to ${total} points, which are then brought to a score out of ${TOTAL}.</p>
   <p>There is no randomness. The same layout always gets the same score, and this website works every score out again itself from the layout it is sent, so a score cannot be made up.</p>
 </section>
@@ -314,9 +318,9 @@ export function rulesPage({ site, nonce }) {
 </section>
 <section class="text">
   <h2>One score for floor plans and 3D models</h2>
-  <p>A floor plan does not show every surface and furniture leg. The two cleaning criteria are measured only in homes sent as a <strong>furnished 3D model</strong>; the BestHouse skill counts them on the sender's computer. A criterion that cannot be measured is not left out and not zero: it gets a fixed <strong>${ASSUMED_SHARE * 100} of 100 points</strong>, the lowest BARELY, and is shown in grey.</p>
+  <p>A floor plan does not show every surface, furniture leg and cabinet. The three criteria about furniture are measured only in homes sent as a <strong>furnished 3D model</strong>; the BestHouse skill counts these on the sender's computer. A criterion that cannot be measured is not left out and not zero: it gets a fixed <strong>${ASSUMED_SHARE * 100} of 100 points</strong>, the lowest BARELY, and is shown in grey.</p>
   <p><code>score = ${TOTAL} × (points earned + points assumed) ÷ ${total}</code></p>
-  <p>Example: a floor plan that earns 757 points in the ten scenarios gets 757 + 2 × ${ASSUMED_SHARE * 100} = ${757 + 200 * ASSUMED_SHARE}, and ${TOTAL} × ${757 + 200 * ASSUMED_SHARE} ÷ ${total} = <strong>${Math.round((TOTAL * (757 + 200 * ASSUMED_SHARE)) / total)}</strong>. Sent as a 3D model that earns more than ${200 * ASSUMED_SHARE} points for cleaning, it scores higher. When a criterion is added, scores stay out of ${TOTAL}.</p>
+  <p>Example: a floor plan that earns 757 points in the ten scenarios gets 757 + 3 × ${ASSUMED_SHARE * 100} = ${757 + 300 * ASSUMED_SHARE}, and ${TOTAL} × ${757 + 300 * ASSUMED_SHARE} ÷ ${total} = <strong>${Math.round((TOTAL * (757 + 300 * ASSUMED_SHARE)) / total)}</strong>. Sent as a 3D model that earns more than ${300 * ASSUMED_SHARE} points for these three, it scores higher. When a criterion is added, scores stay out of ${TOTAL}.</p>
 </section>
 <section class="text">
   <h2>Why no home scores 1000 easily</h2>
@@ -361,7 +365,7 @@ export function joinPage({ site, nonce, repo }) {
 <section class="text">
   <h2>What is sent and kept</h2>
   <ul>
-    <li><strong>Only the layout</strong>: rooms, doors, windows, furniture positions, which way is north, which storey, and the name you gave it. From a furnished 3D model also the size and place of each surface to dust and each furniture leg. The picture or 3D model you started from never leaves your computer.</li>
+    <li><strong>Only the layout</strong>: rooms, doors, windows, furniture positions, which way is north, which storey, and the name you gave it. From a furnished 3D model also the size and place of each surface to dust, each furniture leg and each cabinet. The picture or 3D model you started from never leaves your computer.</li>
     <li>No account, no email address, and no record of who sent it.</li>
     <li>The name is public. Do not use a person's name or a street address.</li>
     <li>Every scored home is on the public leaderboard. Say <em>“Take my home off the leaderboard”</em> and only people with its link can see it.</li>

@@ -1,6 +1,6 @@
 {
   "name": "besthouse-skill",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Libraries the BestHouse skill needs when its folder is used on its own.",

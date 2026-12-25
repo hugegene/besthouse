@@ -88,6 +88,17 @@ All lengths are **meters**. Complete examples: `../examples/flat-good.json`,
 `scripts/measure.mjs` writes it: `surfaces` (each with `room`, `at`, `height`, `area` in m², and
 `slanted` when it slopes) and `legs` (each with `room`, `at`, `size` in meters).
 
+## Cabinets (only for a furnished 3D model)
+
+`cabinets` stands beside `levels` too. You write the list from the 3D model (see
+`reading-3d-models.md`), and `scripts/measure.mjs` checks it and takes out what the model does
+not show. `[]` means you looked and there are none. Never write it for a floor plan.
+
+`{"room": "kitchen", "at": [6.2, 0.3], "size": [0.6, 0.6], "bottom": 0, "top": 0.9}`
+
+`at` is the middle and `size` the extent along x and y on the plan (not turned, unlike a
+fixture); `bottom` and `top` are heights above the floor. All in meters.
+
 ## Rooms
 
 `{"id": "bed1", "type": "bedroom", "outline": [[x, y], ...]}`

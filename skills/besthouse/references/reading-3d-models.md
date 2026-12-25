@@ -78,10 +78,28 @@ full walls there: then add `"walls": "full"` to that room and list its windows.
 A 3D model almost never says where north is or which storey the home is on: ask. Without an
 answer about north, leave `north` out: the side with the most window is taken to face north.
 
-## 6. Count what there is to clean
+## 6. List the cabinets, then count what there is to clean
+
+If the model is furnished, write every cabinet into `cabinets` in `house.json` (format in
+`house-format.md`). More cabinets score higher, so count what is there and nothing else:
+
+- **Counts:** closed storage: kitchen base, wall and tall units, wardrobes (also those that are
+  already in `fixtures`), cupboards, chests of drawers, bedside, shoe, television and bathroom cabinets.
+- **Does not count:** open shelves, tables, desks without a cabinet, beds, sofas, refrigerators,
+  ovens, washing machines, anything in a yard or on a balcony.
+- **One cabinet is one separately drawn body**, however many doors or drawers it has. A kitchen
+  run drawn as one body is one cabinet; six units side by side are six.
+
+Start from `storageNames` in the report: things named like a cabinet, ready to copy (add `room`).
+Take out what is not a cabinet, and add the ones with other names, from `objects` and the pictures.
+Cabinets on the wall do not show in the lower cut. Example: `{"name": "Wall_Cabinet_3", "at": [6.2, 0.2],
+"size": [0.6, 0.35], "bottom": 1.4, "top": 2.1}` becomes `{"room": "kitchen", "at": [6.2, 0.2],
+"size": [0.6, 0.35], "bottom": 1.4, "top": 2.1}`. No cabinets at all: write `"cabinets": []`.
 
 If the model is furnished, run `scripts/measure.mjs <house.json> <model file>` once the rooms are
 final (see `SKILL.md`). It works from shapes, not names, so `.stl` and `.ply` files work too.
+It also checks each listed cabinet and prints the ones it left out and why: correct a wrong position
+or size and run it again, but do not bend the numbers to get one accepted.
 
 ## Honest limits
 
