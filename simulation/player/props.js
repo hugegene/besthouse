@@ -185,6 +185,73 @@ export function poseSunFace(sun, { x, y, h, heading, size = 1, mood = 0, spin = 
 }
 
 // ---------------------------------------------------------------------------
+// A melted person: a wobbly puddle with eyes and a mouth floating in it
+// ---------------------------------------------------------------------------
+
+export function makePuddle(color) {
+  const root = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color, roughness: 0.12 });
+  // a flat dome whose edge runs out into lobes
+  const geo = new THREE.SphereGeometry(1, 48, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), a = Math.atan2(z, x);
+    const lobe = 1 + 0.13 * Math.sin(3 * a + 0.6) + 0.1 * Math.sin(5 * a + 2) + 0.05 * Math.sin(8 * a);
+    pos.setX(i, x * lobe);
+    pos.setZ(i, z * lobe);
+  }
+  geo.computeVertexNormals();
+  const pool = new THREE.Mesh(geo, skin);
+  pool.receiveShadow = true;
+  root.add(pool);
+  const drops = [[1.25, 0.5, 0.13], [1.3, 2.7, 0.1], [1.22, 4.1, 0.15], [1.4, 5.4, 0.08]].map(([r, a, size]) => {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), skin);
+    root.add(d);
+    return { d, r, a, size };
+  });
+  const face = new THREE.Group();
+  const eyes = [];
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Group();
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), mat(0xffffff));
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), mat(0x111111));
+    pupil.position.set(0, 0.085, 0.055);
+    eye.add(white, pupil);
+    eye.position.set(sx * 0.17, 0.06, -0.08);
+    face.add(eye);
+    eyes.push(eye);
+  }
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 8), mat(0x111111));
+  mouth.position.set(0, 0.06, 0.2);
+  face.add(mouth);
+  root.add(face);
+  root.userData = { skin, pool, drops, face, eyes, mouth };
+  return root;
+}
+
+// spread: 0..1 how far it has run out; face: 0..1 how far the eyes and mouth have come up.
+export function posePuddle(puddle, { x, y, spread = 1, face = 1, heading = 0, seconds = 0, size = 0.68 }) {
+  const d = puddle.userData;
+  puddle.visible = spread > 0;
+  place(puddle, x, y, 0.05, heading); // above the sunny patch painted on the floor
+  const r = size * spread;
+  d.pool.scale.set(r * (1 + 0.04 * Math.sin(seconds * 6)) + 0.001, 0.07, r * (1 - 0.04 * Math.sin(seconds * 6)) + 0.001);
+  for (const o of d.drops) {
+    const out = Math.max(0, spread - 0.6) / 0.4;
+    o.d.position.set(Math.cos(o.a) * size * o.r, 0, Math.sin(o.a) * size * o.r);
+    o.d.scale.set(o.size * out + 0.001, 0.035, o.size * out + 0.001);
+  }
+  d.face.visible = face > 0;
+  d.face.scale.setScalar(Math.max(0.001, face));
+  d.eyes.forEach((eye, i) => {
+    eye.position.y = 0.06 + 0.025 * Math.sin(seconds * 5 + i * 2);
+    eye.rotation.y = 0.5 * Math.sin(seconds * 2.5);
+    eye.scale.y = Math.sin(seconds * 3.1) > 0.94 ? 0.3 : 1; // a slow blink
+  });
+  d.mouth.scale.set(1.2, 0.3, 0.55 + 0.2 * Math.sin(seconds * 4));
+}
+
+// ---------------------------------------------------------------------------
 // Things for keeping cool
 // ---------------------------------------------------------------------------
 

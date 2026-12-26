@@ -1,9 +1,8 @@
 // The "sunny laundry" animations, played at the drying rack.
 // GOOD: a beaming sun dries everything at once; the washing dances and sparkles and the
 // resident puts on sunglasses. BARELY: the sun peeps in for a moment and leaves; the resident
-// flaps a towel at the dripping washing. FAIL: a private rain cloud settles over the rack,
-// days go by, the washing turns green and grows mushrooms, and the resident keels over from
-// the smell. update(u) receives u from 0 to 1 across the beat and sets everything from scratch.
+// flaps a towel at the dripping washing. FAIL: days go by and mushrooms sprout all over
+// the washing, while the resident stares. update(u) receives u from 0 to 1 across the beat and sets everything from scratch.
 
 import * as THREE from 'three';
 import { toWorld } from '../../../skills/besthouse/lib/model/houseScene.js';
@@ -13,8 +12,7 @@ import { seg, easeInOut, easeOut, lerp, clamp01, rnd, easeOutBack } from '../fx.
 import { lerpAngle } from '../route.js';
 import { glow, makeSunFace, poseSunFace, stretchBetween, addSunglasses } from '../props.js';
 
-const MOULD = new THREE.Color(0x5f7f3a), WET = new THREE.Color(0x3d4a63);
-const CLOUD = [0x868e96, 0x748091, 0x98a1ab, 0x6b7684];
+const WET = new THREE.Color(0x3d4a63);
 
 export function createDryingSun(ctx, scenario) {
   const { cues, outcome, measured } = scenario;
@@ -37,7 +35,6 @@ export function createDryingSun(ctx, scenario) {
   const options = [1, -1].map((s) => ctx.placer.near([at[0] + front[0] * 0.85 * s, at[1] + front[1] * 0.85 * s], { need: 0.32, room, radius: 1.3 }));
   const standAt = options.sort((a, b) => Math.hypot(a[0] - at[0], a[1] - at[1]) - Math.hypot(b[0] - at[0], b[1] - at[1]))[0];
   const faceRack = Math.atan2(at[1] - standAt[1], at[0] - standAt[0]);
-  const fallDir = ctx.placer.fallAngle(standAt, 1.2, faceRack + Math.PI);
 
   const resident = makeBean({ color: 0x38d9a9 });
   const shades = addSunglasses(resident);
@@ -72,7 +69,7 @@ export function createDryingSun(ctx, scenario) {
     sounds: {
       GOOD: [{ u: 0.05, name: 'whoosh', span: 0.2, gain: 0.5 }, { u: 0.28, name: 'sizzle', span: 0.2, gain: 0.35 }, { u: 0.44, name: 'pop' }, { u: 0.5, name: 'ding' }, { u: 0.58, name: 'ding' }],
       BARELY: [{ u: 0.06, name: 'whoosh', span: 0.18, gain: 0.4 }, { u: 0.44, name: 'whoosh', span: 0.16, gain: 0.4 }, { u: 0.56, name: 'patter', span: 0.3, gain: 0.35 }],
-      FAIL: [{ u: 0.06, name: 'whoosh', span: 0.2, gain: 0.4 }, { u: 0.16, name: 'patter', span: 0.4, gain: 0.35 }, { u: 0.4, name: 'pop' }, { u: 0.46, name: 'pop' }, { u: 0.52, name: 'pop' }, { u: 0.57, name: 'sniff' }, { u: 0.68, name: 'bonk' }],
+      FAIL: [0.2, 0.27, 0.34, 0.41, 0.48, 0.55].map((at) => ({ u: at, name: 'pop', gain: 0.8 })),
     }[outcome],
 
     setActive(on) {
@@ -107,51 +104,25 @@ export function createDryingSun(ctx, scenario) {
         shades.visible = false;
         sun.visible = false;
         beam.visible = false;
-        const born = easeOutBack(seg(u, 0.04, 0.16));
-        const mould = seg(u, 0.24, 0.56), sniff = seg(u, 0.54, 0.62), faint = easeInOut(seg(u, 0.62, 0.72));
-        // a small rain cloud of its own, on the far side of the rack so that the washing stays in view
-        const back = [at[0] - Math.cos(ctx.towardCamera) * 0.6, at[1] - Math.sin(ctx.towardCamera) * 0.6];
-        for (let i = 0; i < 26; i++) {
-          const k = ((i % 13) / 12 - 0.5) * width * 1.05;
-          fx.sphere(toWorld(back[0] + across[0] * k + (rnd(145, i) - 0.5) * 0.55, back[1] + across[1] * k + (rnd(146, i) - 0.5) * 0.55, height + 0.75 + 0.12 * rnd(147, i) + 0.04 * Math.sin(seconds * 3 + i)), (0.17 + 0.1 * rnd(148, i)) * Math.max(0, born), CLOUD[i % 4]);
-        }
-        for (let i = 0; i < 26; i++) {
-          const age = (seconds * 2.4 + rnd(149, i)) % 1;
-          if (born >= 0.9) fx.box(onRack(rnd(150, i) - 0.5, (rnd(151, i) - 0.5) * 1.2, lerp(height + 0.6, 0.05, age)), [0.018, 0.12, 0.018], 0x74c0fc);
-        }
-        // a puddle
-        const pool = easeOut(seg(u, 0.12, 0.5));
-        fx.sphere(toWorld(at[0], at[1], 0.012), [width * 0.55 * pool + 0.001, 0.016, width * 0.42 * pool + 0.001], 0x74c0fc);
-        // the washing droops, turns green and grows mushrooms
-        cloths.forEach((c, i) => {
-          const mine = clamp01(mould * 1.5 - (i % 4) * 0.12);
-          c.cloth.color.copy(c.color).lerp(WET, 0.3 * born * (1 - mine)).lerp(MOULD, 0.9 * mine);
-          c.body.scale.set(1 - 0.12 * mine, 1 + 0.18 * mine, 1);
-          c.body.rotation.z = (i % 2 ? 1 : -1) * 0.1 * mine;
-        });
-        for (let i = 0; i < 9; i++) {
-          const grown = easeOutBack(seg(u, 0.36 + i * 0.022, 0.44 + i * 0.022));
+        // mushrooms pop up one after another, along the rails and on the washing itself
+        cloths.forEach((c) => c.cloth.color.copy(c.color).lerp(WET, 0.25));
+        const count = 13;
+        for (let i = 0; i < count; i++) {
+          const start = 0.18 + (i / count) * 0.4, grown = easeOutBack(seg(u, start, start + 0.08));
           if (grown <= 0) continue;
-          const k = (i % 5) / 4 - 0.5, side = [-0.35, 0.3, 0][i % 3], s = (0.8 + 0.5 * rnd(152, i)) * grown;
-          const foot = height + 0.02;
-          fx.sphere(onRack(k * 0.86, side, foot + 0.07 * s), [0.035 * s, 0.09 * s, 0.035 * s], 0xfff3dc);
-          fx.sphere(onRack(k * 0.86, side, foot + 0.16 * s), [0.12 * s, 0.07 * s, 0.12 * s], i % 2 ? 0xe03131 : 0xb5651d);
-          for (let j = 0; j < 3; j++) {
-            const a = j * 2.1 + i, p = onRack(k * 0.86, side, foot + 0.215 * s);
-            p.x += Math.cos(a) * 0.055 * s;
-            p.z += Math.sin(a) * 0.055 * s;
-            fx.sphere(p, 0.018 * s, 0xffffff);
+          const k = (((i * 5) % count) / (count - 1) - 0.5) * 0.95, side = [-0.42, 0.42, 0][i % 3];
+          const s = (1.05 + 0.75 * rnd(152, i)) * grown * (1 + 0.04 * Math.sin(seconds * 5 + i)), foot = height + 0.02;
+          fx.sphere(onRack(k, side, foot + 0.07 * s), [0.04 * s, 0.09 * s, 0.04 * s], 0xfff3dc);
+          fx.sphere(onRack(k, side, foot + 0.16 * s), [0.12 * s, 0.07 * s, 0.12 * s], i % 3 === 2 ? 0xb5651d : 0xe03131);
+          for (let j = 0; j < 4; j++) {
+            const a = j * 1.57 + i, p = onRack(k, side, foot + 0.215 * s);
+            p.x += Math.cos(a) * 0.06 * s;
+            p.z += Math.sin(a) * 0.06 * s;
+            fx.sphere(p, 0.02 * s, 0xffffff);
           }
         }
-        // the smell
-        for (let i = 0; i < 7; i++) {
-          const age = (seconds * 0.8 + i / 7) % 1;
-          if (mould > 0.6) fx.sphere(toWorld(lerp(at[0], standAt[0], age) + 0.12 * Math.sin(age * 9 + i), lerp(at[1], standAt[1], age), 0.95 + 0.3 * age), 0.07 * Math.sin(Math.PI * age), 0x94a84a);
-        }
-        Object.assign(pose, {
-          heading: lerpAngle(faceRack, fallDir + Math.PI, faint), lean: 0.3 * Math.sin(Math.PI * sniff) - 1.45 * faint,
-          eyes: lerp(1 + 0.7 * sniff, 0.35, faint), mouth: 0.7 * sniff, tint: 0x8f9a4f, tintAmount: 0.7 * Math.max(sniff, faint),
-        });
+        const startled = seg(u, 0.24, 0.34);
+        Object.assign(pose, { eyes: 1 + 0.6 * startled, mouth: 0.6 * startled, lean: -0.12 * startled });
         poseBean(resident, pose);
         return;
       }
