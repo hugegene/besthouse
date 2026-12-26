@@ -1,4 +1,4 @@
-# The thirteen criteria: what improves a home
+# The fourteen criteria: what improves a home
 
 The BestHouse website scores the home. For every scenario its answer holds the outcome (GOOD,
 BARELY, FAIL, or ASSUMED when it could not be measured), the points, and one sentence with what was measured. Use those sentences; do
@@ -34,6 +34,8 @@ not work out a score yourself. The rules are on the website's `/rules` page.
 - **Cabinets** (furnished 3D models only): more closed cabinets, such as wall units above the
   kitchen counter, a wardrobe in every bedroom, a cabinet under the basin. Cabinets up to the
   ceiling add no surface to dust.
+- **Hand-wash trip** (furnished 3D models only): a drying rack close to a bathroom basin, with few
+  doors on the way, such as a rack in the yard beside the bathroom. A tumble dryer does not count.
 
 ## Built-in trade-offs (why no home scores 1000 easily)
 

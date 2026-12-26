@@ -52,6 +52,10 @@ export function describeScenario(s) {
       return m.count > 0 ? `A cleaning robot has to go around ${plural(m.count, 'leg')}; most of them (${m.inRoom}) in "${m.room}".` : 'Nothing stands on legs, so a cleaning robot only has to go around whole pieces of furniture.';
     case 'cabinets':
       return m.count > 0 ? `${plural(m.count, 'cabinet')} to put things away in; most of them (${m.inRoom}) in "${m.room}".` : 'No cabinets at all: everything this home owns lies around.';
+    case 'hand_wash': {
+      const where = { sink: 'basin', kitchen_sink: 'kitchen sink' }[m.washedAt] || m.washedAt;
+      return `${m.seconds} seconds to carry hand-washed socks from the ${where} in "${m.from}" to the nearest drying rack${m.to === 'outside' ? ' outside' : ` in "${m.to}"`}: ${m.meters} m and ${plural(m.doors, 'door')}.`;
+    }
     default:
       return '';
   }

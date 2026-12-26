@@ -139,20 +139,22 @@ const IDS = ['toilet_dash', 'dirty_legs', 'fridge_delivery', 'mattress_delivery'
 test('every home is scored out of 1000, with 40 of 100 points for what a floor plan does not show', () => {
   const house = load('flat-good');
   const plan = scoreHouse(house);
-  assert.deepEqual(plan.scenarios.map((s) => s.id), [...IDS, 'dust_catchers', 'floor_legs', 'cabinets']);
-  assert.deepEqual(plan.scenarios.filter((s) => s.assumed).map((s) => [s.id, s.points]), [['dust_catchers', 40], ['floor_legs', 40], ['cabinets', 40]]);
+  assert.deepEqual(plan.scenarios.map((s) => s.id), [...IDS, 'dust_catchers', 'floor_legs', 'cabinets', 'hand_wash']);
+  assert.deepEqual(plan.scenarios.filter((s) => s.assumed).map((s) => [s.id, s.points]), [['dust_catchers', 40], ['floor_legs', 40], ['cabinets', 40], ['hand_wash', 40]]);
   const earned = plan.scenarios.slice(0, 10).reduce((sum, s) => sum + s.points, 0);
   assert.equal(earned, 896);
-  assert.equal(plan.total, Math.round((1000 * (896 + 120)) / 1300));
+  assert.equal(plan.total, Math.round((1000 * (896 + 160)) / 1400));
   assert.equal(plan.maxTotal, 1000);
 
   const measured = (surfaces, legs, cabinets = 5) => scoreHouse({ ...house, cabinets: Array.from({ length: cabinets }, () => ({ room: 'kitchen' })), cleaning: {
     surfaces: Array.from({ length: surfaces }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 0.5 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
   } });
-  assert.equal(measured(28, 5).total, Math.round((1000 * (896 + 158 + 40)) / 1300));
+  const trip = measured(28, 5).scenarios.at(-1); // from the basin to the balcony
+  assert.deepEqual([trip.id, trip.outcome, trip.measured.doors], ['hand_wash', 'BARELY', 2]);
+  assert.equal(measured(28, 5).total, Math.round((1000 * (896 + 158 + 40 + trip.points)) / 1400));
   assert.ok(measured(28, 5, 20).total > measured(28, 5, 5).total);
   assert.ok(!measured(28, 5).scenarios.some((s) => s.assumed));
-  assert.equal(measured(60, 40).total, plan.total, 'the last BARELY is worth as much as not known');
+  assert.equal(measured(60, 40).total, Math.round((1000 * (896 + 120 + trip.points)) / 1400), 'the last BARELY is worth as much as not known');
   assert.ok(measured(200, 100).total < plan.total);
 });
 

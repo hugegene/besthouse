@@ -7,8 +7,8 @@ compatibility: Needs Node.js 20 or newer and Google Chrome or Chromium on the co
 # BestHouse
 
 BestHouse puts a home through ten everyday scenarios and shows what happens as a cartoon.
-Each scenario ends GOOD, BARELY or FAIL. Three more criteria, two about cleaning and one about
-storage (cabinets), are measured only in a furnished 3D model. Together they give a score out of 1000.
+Each scenario ends GOOD, BARELY or FAIL. Four more criteria, two about cleaning, one about
+storage (cabinets) and one about hand-washed socks, are measured only in a furnished 3D model. Together they give a score out of 1000.
 
 It is a cartoon for fun. Never present a score as building, safety or energy advice.
 
@@ -17,7 +17,7 @@ It is a cartoon for fun. Never present a score as building, safety or energy adv
 ```
  the person's computer (you, with this skill)              the BestHouse website
 +----------------------+     +------------+     +--------------------------------+
-| floor-plan picture,  | (1) | house.json | (3) | scores the thirteen criteria,  |
+| floor-plan picture,  | (1) | house.json | (3) | scores the fourteen criteria,  |
 | 3D model file,       |---->| rooms,     |---->| makes the home's page with the |
 | or a house.json file |read | doors,     |send | cartoon replay                 |
 +----------------------+     | windows,   |     +--------------------------------+
@@ -121,7 +121,9 @@ need it.
 
 - **Only when the person gave you a furnished 3D model:** list its cabinets in `house.json`
   (section 6 of `references/reading-3d-models.md`) and count what there is to clean, after the
-  rooms are final. Three of the thirteen criteria (dust catchers, legs on the floor, cabinets) need it:
+  rooms are final. Four of the fourteen criteria (dust catchers, legs on the floor, cabinets, hand-wash trip) need it.
+  The hand-wash trip uses the `sink` and `drying_rack` fixtures: list every basin and every rack the
+  model shows, and ask where the washing hangs if it shows none:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/measure.mjs" besthouse-out/<name>.json <model file>
@@ -131,7 +133,7 @@ Give it the same `--up`, `--scale` and `--floor` as `import.mjs`. It counts the 
 catch dust and the furniture legs on the floor, and writes them into `house.json` as `cleaning`.
 It also checks every cabinet you listed against the model and takes out the ones it does not find.
 Never write or change `cleaning` yourself, and never make up counts or cabinets for a floor plan: without
-them the three criteria are marked ASSUMED and get a fixed 40 % of their points. If the counts look absurd next to
+them the four criteria are marked ASSUMED and get a fixed 40 % of their points. If the counts look absurd next to
 the picture of the model, say so. Run it before the first sending: the same home sent again with
 counts becomes a second entry.
 
@@ -175,7 +177,7 @@ Give, in this order:
 
 1. The address of the home's page: the replay is there, and **Save video** makes a video file
    in their browser, horizontal or vertical.
-2. The total score, the place on the leaderboard, and the table of thirteen criteria with
+2. The total score, the place on the leaderboard, and the table of fourteen criteria with
    outcome and points. If some are ASSUMED, say that a furnished 3D model would measure them.
 3. One sentence each for the two measured criteria that earned the smallest share of their points,
    using the website's own sentences. `${CLAUDE_SKILL_DIR}/references/scenarios.md` lists what

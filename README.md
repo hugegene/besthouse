@@ -69,13 +69,15 @@ of this code cannot change them.
 | Laundry trek | How far is it from the washing machine to the drying spot? |
 | Sunny laundry | Does the washing hang in direct sunlight, next to a window or opening? |
 
-Three more criteria are about the furniture, two for cleaning and one for storage:
+Four more criteria are measured only in a furnished 3D model: two for cleaning, one for storage and
+one for washing by hand:
 
 | Criterion | The question |
 |---|---|
 | Dust catchers | How many exposed flat or slanted surfaces are there to dust, apart from the floor? |
 | Legs on the floor | How many furniture legs does a cleaning robot have to go around? |
 | Cabinets | How many closed cabinets are there to put things away in? More is better. |
+| Hand-wash trip | How many seconds does it take to carry hand-washed undergarments and socks from the basin to the nearest drying rack? |
 
 Only a furnished 3D model shows these; the plugin counts them on the person's own computer. In a
 home read from a floor plan each gets a fixed 40 of its 100 points and is marked as assumed. All
@@ -85,7 +87,7 @@ homes share one leaderboard:
 score = 1000 x (points earned + points assumed) / (100 x number of criteria)
 ```
 
-Example: a floor plan with 757 points in the ten scenarios scores 1000 x (757 + 120) / 1300 = 675.
+Example: a floor plan with 757 points in the ten scenarios scores 1000 x (757 + 160) / 1400 = 655.
 
 It is a cartoon for fun. A score is not building, safety or energy advice.
 
