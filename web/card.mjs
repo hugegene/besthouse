@@ -1,5 +1,6 @@
 // Draws the picture that shows when a home's page is shared on Facebook, YouTube or in a
-// chat: the floor plan, the score in big blocky digits and nine coloured dots.
+// chat: the floor plan, the score in big blocky digits and one coloured dot per criterion,
+// in the jieeo brand colours on white.
 // It is drawn dot by dot here, with no drawing library and no fonts, and saved as a PNG.
 
 import zlib from 'node:zlib';
@@ -10,7 +11,11 @@ const FLOOR = {
   utility: [216, 216, 216], entry: [228, 225, 218],
 };
 const OUTCOME = { GOOD: [47, 158, 68], BARELY: [240, 140, 0], FAIL: [224, 49, 49] };
-const INK = [31, 35, 48], SKY = [165, 216, 255], WHITE = [255, 255, 255], GREY = [134, 142, 150];
+// The jieeo brand colours, and its purple-tinted shades for text, borders and panels.
+const PURPLE = [76, 21, 125], CYAN = [37, 185, 219], YELLOW = [252, 195, 22], WHITE = [255, 255, 255];
+const INK = [42, 26, 61], SOFT = [91, 75, 110], TINT = [246, 242, 251], LINE = [230, 221, 241], ASSUMED = [203, 191, 221];
+const CLOUD = [216, 242, 249]; // a lighter cyan
+const HIGHLIGHT = [253, 219, 109]; // yellow at 60 % strength over white
 
 // Letters and digits on a grid 5 dots wide and 7 dots tall.
 const GLYPHS = {
@@ -114,14 +119,16 @@ function toPng({ width, height, data }) {
 
 export function shareCard(house, result) {
   const S = 2, W = 1200 * S, H = 630 * S;
-  const g = canvas(W, H, SKY);
-  // clouds
-  for (const [x, y, r] of [[150, 560, 90], [260, 590, 70], [60, 600, 60], [1010, 90, 60], [1090, 70, 80], [1160, 100, 50], [640, 610, 50], [720, 630, 70]]) g.circle(x * S, y * S, r * S, WHITE);
+  const g = canvas(W, H, WHITE);
+  // clouds, in a lighter cyan
+  for (const [x, y, r] of [[150, 570, 90], [260, 600, 70], [60, 610, 60], [1085, 615, 60], [1160, 600, 80], [640, 620, 50], [720, 640, 70]]) g.circle(x * S, y * S, r * S, CLOUD);
+  // the brand's stripe across the top: purple, cyan, yellow
+  [PURPLE, CYAN, YELLOW].forEach((c, i) => g.rect((i * W) / 3, 0, W / 3 + 1, 14 * S, c));
 
-  // the plan, on a white card at the left
+  // the plan, on a tinted panel at the left
   const card = { x: 50 * S, y: 50 * S, w: 560 * S, h: 530 * S };
-  g.roundRect(card.x + 6 * S, card.y + 8 * S, card.w, card.h, 28 * S, [127, 176, 214]);
-  g.roundRect(card.x, card.y, card.w, card.h, 28 * S, WHITE);
+  g.roundRect(card.x - 2 * S, card.y - 2 * S, card.w + 4 * S, card.h + 4 * S, 30 * S, LINE);
+  g.roundRect(card.x, card.y, card.w, card.h, 28 * S, TINT);
   const rooms = house.levels[0].rooms;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const r of rooms) for (const [x, y] of r.outline) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
@@ -134,10 +141,12 @@ export function shareCard(house, result) {
   // the score, at the right
   const right = 660 * S, rightW = 490 * S;
   const centred = (s, y, dot, c) => g.text(s, right + (rightW - g.textWidth(s, dot)) / 2, y, dot, c);
-  centred('BESTHOUSE', 70 * S, 7 * S, INK);
-  centred(String(result.total), 170 * S, 26 * S, INK);
-  centred(`/ ${result.maxTotal}`, 380 * S, 9 * S, GREY);
+  const nameWidth = g.textWidth('BESTHOUSE', 7 * S);
+  g.rect(right + (rightW - nameWidth) / 2 - 10 * S, 100 * S, nameWidth + 20 * S, 26 * S, HIGHLIGHT); // the highlighter mark
+  centred('BESTHOUSE', 70 * S, 7 * S, PURPLE);
+  centred(String(result.total), 170 * S, 26 * S, PURPLE);
+  centred(`/ ${result.maxTotal}`, 380 * S, 9 * S, SOFT);
   const n = result.scenarios.length, gap = Math.min(50 * S, (rightW - 36 * S) / (n - 1)), r0 = Math.min(18 * S, gap * 0.42), x0 = right + (rightW - (n - 1) * gap) / 2;
-  result.scenarios.forEach((s, i) => g.circle(x0 + i * gap, 520 * S, r0, OUTCOME[s.outcome] || [206, 212, 218]));
+  result.scenarios.forEach((s, i) => g.circle(x0 + i * gap, 520 * S, r0, OUTCOME[s.outcome] || ASSUMED));
   return toPng(halve(g));
 }

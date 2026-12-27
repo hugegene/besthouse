@@ -43,7 +43,7 @@ export function miniPlan(house, size = 96) {
   const span = Math.max(maxX - minX, maxY - minY, 1), pad = 6, k = (size - pad * 2) / span;
   const ox = pad + ((size - pad * 2) - (maxX - minX) * k) / 2, oy = pad + ((size - pad * 2) - (maxY - minY) * k) / 2;
   const pts = (outline) => outline.map(([x, y]) => `${(ox + (x - minX) * k).toFixed(1)},${(oy + (maxY - y) * k).toFixed(1)}`).join(' ');
-  const shapes = rooms.map((r) => `<polygon points="${pts(r.outline)}" fill="${FLOOR[r.type] || '#dddddd'}" stroke="#1f2330" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+  const shapes = rooms.map((r) => `<polygon points="${pts(r.outline)}" fill="${FLOOR[r.type] || '#dddddd'}" stroke="#2A1A3D" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
   return `<svg class="mini" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="floor plan">${shapes}</svg>`;
 }
 
@@ -79,7 +79,7 @@ ${extraHead}
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="/">BEST<span>HOUSE</span></a>
+  <a class="logo" href="/"><img src="/static/icon.svg" alt="" width="34" height="34">BESTHOUSE</a>
   <nav>${nav}</nav>
 </header>
 <main>
@@ -88,6 +88,7 @@ ${body}
 <footer>
   <p>BestHouse is a cartoon for fun. A score is not building, safety or energy advice.</p>
   <p>Rules ${esc(RULES_VERSION)} · <a href="/rules">how scoring works</a> · <a href="/join">add or remove a home</a></p>
+  <p class="by"><span>BestHouse is made by</span> <img src="/static/jieeo-wordmark.svg" alt="jieeo" width="75" height="30"></p>
 </footer>
 </body>
 </html>`;
@@ -126,7 +127,7 @@ export function leaderboardPage({ rows, total, counts, filters, page, pageSize, 
 
   const body = `
 <section class="hero">
-  <h1>Can your home survive a normal day?</h1>
+  <h1>Can your home survive <span class="hl">a normal day</span>?</h1>
   <p>Ten everyday disasters, four checks for furnished 3D models, one cartoon, a score out of 1000. Every home on this board was put through the same toilet dash, mattress delivery and air-conditioner repair.</p>
   <p class="cta"><a class="button" href="/join">Add your home</a> <span>${counts.homes} home${counts.homes === 1 ? '' : 's'} ranked · average ${counts.average} / ${TOTAL}</span></p>
 </section>
