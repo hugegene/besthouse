@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { buildHouseScene, toWorld, PALETTE, mat } from '../../skills/besthouse/lib/model/houseScene.js';
-import { makeFreeRegion, distPointSegment, planDirection } from '../../skills/besthouse/lib/schema/geometry.js';
+import { makeFreeRegion, distPointSegment, planDirection, fixtureAxes, fixtureSize } from '../../skills/besthouse/lib/schema/geometry.js';
 import { VIDEO_DEFAULTS } from './videoSettings.js';
 import { CameraRig } from './camera.js';
 import { Fx, easeInOut, easeOut, clamp01, lerp, rnd } from './fx.js';
@@ -192,7 +192,7 @@ try {
   let daylight = 1;
   const ctx = {
     scene, house, houseData, result, fx, rig, sky, beatSeconds: video.beatSeconds,
-    placer: makePlacer(house.level, house.info),
+    placer: makePlacer(house.level, house.info, houseData.cabinets),
     towardCamera: Math.atan2(-rig.back.z, rig.back.x), // the plan angle that faces the camera
     setDaylight(v) { daylight = v; },
   };
@@ -229,6 +229,27 @@ try {
   };
   for (const w of house.walls) addFadeable(w.object.children, w.record.a, w.record.b);
   for (const d of house.doors.values()) if (d.over) addFadeable([d.over], d.record.a, d.record.b);
+  // Furniture, equipment and cabinets that stand close behind a wall would never be seen: when a
+  // wall hides most of one, that wall is see-through all the time.
+  const wallTops = house.walls.map((w) => Math.max(0, ...w.object.children.map((m) => m.position.y + m.geometry.parameters.height / 2)));
+  const hiddenBy = (k, p, height) => { // does wall k stand between this point and the camera that shows the whole home?
+    const to = [overview.x - p[0], -overview.z - p[1]]; // on the plan
+    const { a, b: c } = house.walls[k].record, dir = [c[0] - a[0], c[1] - a[1]], det = to[0] * -dir[1] + to[1] * dir[0];
+    if (Math.abs(det) < 1e-6) return false;
+    const q = [a[0] - p[0], a[1] - p[1]];
+    const far = (q[0] * -dir[1] + q[1] * dir[0]) / det, along = (to[0] * q[1] - to[1] * q[0]) / det;
+    return far > 0 && along >= 0 && along <= 1 && height + far * (overview.y - height) < wallTops[k];
+  };
+  const things = [
+    ...house.fixtures.map((f) => ({ size: fixtureSize(f.fixture), at: f.fixture.at, ...fixtureAxes(f.fixture) })),
+    ...house.cabinets.map(({ cabinet: c }) => ({ size: [c.size[0], c.size[1], c.top], at: c.at, ...fixtureAxes({}) })),
+  ];
+  for (const { size: [w, d, h], at, across, front } of things) {
+    const spots = [-0.4, -0.2, 0, 0.2, 0.4].flatMap((i) => [-0.4, 0, 0.4].map((j) => [0, 1].map((k) => at[k] + across[k] * w * i + front[k] * d * j)));
+    const by = house.walls.map((_, k) => spots.map((p) => hiddenBy(k, p, h)));
+    const hidden = spots.filter((_, i) => by.some((list) => list[i])).length;
+    if (hidden > spots.length / 2) by.forEach((list, k) => { if (list.some(Boolean)) fadeable[k].most = 0.3; });
+  }
   // How far a point on the plan is from a four-cornered patch (0 when inside it).
   const distToPatch = (p, patch) => {
     let inside = true, turn = 0, nearest = Infinity;
@@ -246,10 +267,12 @@ try {
   // 1 = solid. The patch of floor around the action that must stay in view is about a
   // meter across, a little more when the camera stands further back.
   const wallShown = (item, beat, u) => {
-    if (!beat) return 1;
+    const most = item.most ?? 1;
+    if (!beat) return most;
     const v = beat.view(u);
+    if (v.whole) return v.reveal.some((p) => distToPatch(p, item.hidden) < 0.1) ? 0.16 : most;
     const k = clamp01((distToPatch(v.center, item.hidden) - Math.min(1.2, v.half * 0.45)) / 0.6);
-    return lerp(0.16, 1, k * k * (3 - 2 * k));
+    return Math.min(most, lerp(0.16, 1, k * k * (3 - 2 * k)));
   };
   const showWall = (item, shown) => {
     const see = shown < 0.995;
@@ -265,12 +288,15 @@ try {
 
   // During a beat the camera first shows the whole route, then moves in and follows the action.
   // view(u) gives the patch of floor to frame: its center, half its width, and optionally its
-  // height above (or below) the floor.
+  // height above (or below) the floor. { whole: true, reveal: [points] } frames the whole home
+  // instead and keeps those points clear of walls.
   // The patch is widened, so that the rooms around the action can be seen, and slid toward the
   // home where it would show only the outside. All of the scenario's own patch stays in it.
   const wholeHome = Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 0.5; // never wider than the home
   const followAt = (beat, u) => {
-    const v = beat.view(u), half = Math.max(v.half, Math.min(v.half * FOLLOW_WIDTH, wholeHome)), spare = half - v.half;
+    const v = beat.view(u);
+    if (v.whole) return rig.fit(housePoints, SAFE).position;
+    const half = Math.max(v.half, Math.min(v.half * FOLLOW_WIDTH, wholeHome)), spare = half - v.half;
     const slide = (c, lo, hi) => {
       const inside = hi - lo > 2 * half ? Math.max(lo + half, Math.min(hi - half, c)) : (lo + hi) / 2;
       return c + Math.max(-spare, Math.min(spare, inside - c));
@@ -400,6 +426,8 @@ try {
   window.totalSeconds = total;
   // One good moment per scenario (just after its stamp lands) and one of the score card.
   window.beatTimes = beats.map((beat, k) => ({ id: beat.id, at: Math.min(I + (k + 1) * D - 0.05, I + k * D + beat.stampAt * D + 0.3) }));
+  window.beatStarts = beats.map((beat, k) => ({ id: beat.id, at: I + k * D })); // the marks on the website's slider
+  window.beatStarts.push({ id: 'score_card', at: outroStart });
   window.beatTimes.push({ id: 'score_card', at: total - 0.4 });
 
   window.totalFrames = Math.round(total * fps);

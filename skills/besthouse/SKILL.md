@@ -119,7 +119,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/model.mjs" besthouse-out/<name>.json --out bes
 It opens in Blender and other 3D viewers. If it fails, say so and carry on: the score does not
 need it.
 
-- **Only when the person gave you a furnished 3D model:** list its cabinets in `house.json`
+- **Only when the person gave you a furnished 3D model:** list its cabinets and shelves, closed and open, in `house.json`
   (section 6 of `references/reading-3d-models.md`) and count what there is to clean, after the
   rooms are final. Four of the fourteen criteria (dust catchers, legs on the floor, cabinets, hand-wash trip) need it.
   The hand-wash trip uses the `sink` and `drying_rack` fixtures: list every basin and every rack the
@@ -131,7 +131,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/measure.mjs" besthouse-out/<name>.json <model 
 
 Give it the same `--up`, `--scale` and `--floor` as `import.mjs`. It counts the surfaces that
 catch dust and the furniture legs on the floor, and writes them into `house.json` as `cleaning`.
-It also checks every cabinet you listed against the model and takes out the ones it does not find.
+It also checks every cabinet and shelf you listed against the model and takes out the ones it does not find.
 Never write or change `cleaning` yourself, and never make up counts or cabinets for a floor plan: without
 them the four criteria are marked ASSUMED and get a fixed 40 % of their points. If the counts look absurd next to
 the picture of the model, say so. Run it before the first sending: the same home sent again with
@@ -208,7 +208,7 @@ their name or address into the files or the caption unless they ask for it.
 
 - The two cleaning counts depend on how the 3D model was drawn: a model without small objects
   or without table legs scores better than the real home would.
-- Cabinets are counted as drawn: a kitchen run drawn as one body is one cabinet.
+- Cabinets and shelves are measured by their outer size, so what is inside them (a boiler, a sink) counts as storage too.
 - One storey is simulated. For a home with several storeys, use the main living storey
   and say so.
 - Walls are straight. Curved walls must be drawn as a few straight pieces.

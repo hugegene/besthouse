@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkHouse } from '../skills/besthouse/lib/schema/check.js';
 import { levelWalls } from '../skills/besthouse/lib/schema/geometry.js';
+import { polygonArea } from '../skills/besthouse/lib/schema/geometry.js';
 import { scoreHouse } from '../simulation/engine/index.js';
 import { rectangleMargin } from '../simulation/engine/bigObject.js';
 import { mixTrack, toWav, SAMPLE_RATE } from '../simulation/sound/synth.js';
@@ -146,13 +147,15 @@ test('every home is scored out of 1000, with 40 of 100 points for what a floor p
   assert.equal(plan.total, Math.round((1000 * (896 + 160)) / 1400));
   assert.equal(plan.maxTotal, 1000);
 
-  const measured = (surfaces, legs, cabinets = 5) => scoreHouse({ ...house, cabinets: Array.from({ length: cabinets }, () => ({ room: 'kitchen' })), cleaning: {
+  const level = house.levels[0], volume = (level.ceilingHeight ?? 2.6) * level.rooms.filter((r) => !['yard', 'balcony'].includes(r.type)).reduce((sum, r) => sum + Math.abs(polygonArea(r.outline)), 0);
+  // `storage`: the percentage of the home that is cabinets
+  const measured = (surfaces, legs, storage = 2) => scoreHouse({ ...house, cabinets: [{ room: 'kitchen', at: [1, 1], size: [1, (storage / 100) * volume], bottom: 0, top: 1 }], cleaning: {
     surfaces: Array.from({ length: surfaces }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 0.5 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
   } });
   const trip = measured(28, 5).scenarios.at(-1); // from the basin to the balcony
   assert.deepEqual([trip.id, trip.outcome, trip.measured.doors], ['hand_wash', 'BARELY', 2]);
   assert.equal(measured(28, 5).total, Math.round((1000 * (896 + 158 + 40 + trip.points)) / 1400));
-  assert.ok(measured(28, 5, 20).total > measured(28, 5, 5).total);
+  assert.ok(measured(28, 5, 6).total > measured(28, 5, 2).total);
   assert.ok(!measured(28, 5).scenarios.some((s) => s.assumed));
   assert.equal(measured(60, 40).total, Math.round((1000 * (896 + 120 + trip.points)) / 1400), 'the last BARELY is worth as much as not known');
   assert.ok(measured(200, 100).total < plan.total);

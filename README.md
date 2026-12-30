@@ -76,7 +76,7 @@ one for washing by hand:
 |---|---|
 | Dust catchers | How many exposed flat or slanted surfaces are there to dust, apart from the floor? |
 | Legs on the floor | How many furniture legs does a cleaning robot have to go around? |
-| Cabinets | How many closed cabinets are there to put things away in? More is better. |
+| Cabinets | How much of the home's volume is cabinets and shelves, closed or open? More is better. |
 | Hand-wash trip | How many seconds does it take to carry hand-washed undergarments and socks from the basin to the nearest drying rack? |
 
 Only a furnished 3D model shows these; the plugin counts them on the person's own computer. In a

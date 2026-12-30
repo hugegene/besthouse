@@ -17,8 +17,8 @@ import { scoreHandWash } from './handWash.js';
 
 // Change this name whenever a score or an animation could come out differently, and add the old name to
 // OLDER_RULES: the website then scores every home it keeps again, by itself.
-export const RULES_VERSION = 'season-0-draft-9';
-export const OLDER_RULES = ['season-0-draft-1', 'season-0-draft-2', 'season-0-draft-3', 'season-0-draft-4', 'season-0-draft-5', 'season-0-draft-6', 'season-0-draft-7', 'season-0-draft-8'];
+export const RULES_VERSION = 'season-0-draft-10';
+export const OLDER_RULES = ['season-0-draft-1', 'season-0-draft-2', 'season-0-draft-3', 'season-0-draft-4', 'season-0-draft-5', 'season-0-draft-6', 'season-0-draft-7', 'season-0-draft-8', 'season-0-draft-9'];
 
 // Every criterion, in the order they are shown: ten scenarios, then what a
 // furnished 3D model tells about cleaning, storage and washing by hand

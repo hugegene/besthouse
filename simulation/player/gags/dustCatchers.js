@@ -17,7 +17,7 @@ export function createDustCatchers(ctx, scenario) {
   const { fx, placer, house } = ctx;
   const spots = cues.surfaces;
   const props = new THREE.Group();
-  for (const s of spots) if (!drawnAt(house.level, s.at)) addTableTop(props, s);
+  for (const s of spots) if (!drawnAt(house, s.at)) addTableTop(props, s);
   ctx.scene.add(props);
 
   const cleaner = makeBean({ color: 0x4dabf7 });

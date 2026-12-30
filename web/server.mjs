@@ -193,12 +193,16 @@ export async function startWebsite({
     if (!entry || entry.mtime !== stat.mtimeMs) {
       const raw = readFileSync(file);
       const type = TYPES[path.extname(file)] || 'application/octet-stream';
-      entry = { mtime: stat.mtimeMs, raw, type, gz: /text|javascript|json|svg/.test(type) && raw.length > 1024 ? zlib.gzipSync(raw) : null };
+      entry = { mtime: stat.mtimeMs, raw, type, gz: /text|javascript|json|svg/.test(type) && raw.length > 1024 ? zlib.gzipSync(raw) : null, etag: `W/"${createHash('sha256').update(raw).digest('hex').slice(0, 20)}"` };
       files.set(file, entry);
     }
+    // Our own code is asked about on every visit (a short "not changed" when it is the same), so that
+    // the files of two versions never mix. The libraries change rarely and are kept for an hour.
+    const caching = { 'Cache-Control': file.includes(`${path.sep}node_modules${path.sep}`) ? 'public, max-age=3600' : 'no-cache', ETag: entry.etag };
+    if (req.headers['if-none-match'] === entry.etag) { res.writeHead(304, caching); return res.end(); }
     const gz = entry.gz && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
     const data = gz ? entry.gz : entry.raw;
-    res.writeHead(200, { 'Content-Type': entry.type, 'Content-Length': data.length, 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', ...(gz ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}) });
+    res.writeHead(200, { 'Content-Type': entry.type, 'Content-Length': data.length, ...caching, 'X-Content-Type-Options': 'nosniff', ...(gz ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}) });
     res.end(req.method === 'HEAD' ? undefined : data);
   };
 
@@ -269,10 +273,11 @@ export async function startWebsite({
         // The live replay is horizontal, drawn smaller than a video file; a video to save comes in the shape asked for
         // and ends with the address of the home's page.
         const shape = Object.hasOwn(VIDEO_SHAPES, url.searchParams.get('shape') || '') ? VIDEO_SHAPES[url.searchParams.get('shape')] : null;
+        const live = url.searchParams.get('shape') === 'large' ? [1920, 1080] : [1280, 720];
         return json(req, res, 200, {
           house: row.house, result: row.result,
-          video: { ...VIDEO_DEFAULTS, width: shape?.[0] ?? 1280, height: shape?.[1] ?? 720, note: shape ? `${site.replace(/^https?:\/\//, '')}/h/${row.code}` : `rules ${row.result.rulesVersion}` },
-        }, { 'Cache-Control': 'public, max-age=300' });
+          video: { ...VIDEO_DEFAULTS, width: (shape || live)[0], height: (shape || live)[1], note: shape ? `${site.replace(/^https?:\/\//, '')}/h/${row.code}` : `rules ${row.result.rulesVersion}` },
+        }, { 'Cache-Control': 'no-cache' });
       }
       if ((m = /^\/api\/houses\/([^/]+)\/house\.json$/.exec(p))) {
         const row = await visible(m[1]);

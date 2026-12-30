@@ -88,7 +88,7 @@ All lengths are **meters**. Complete examples: `../examples/flat-good.json`,
 `scripts/measure.mjs` writes it: `surfaces` (each with `room`, `at`, `height`, `area` in m², and
 `slanted` when it slopes) and `legs` (each with `room`, `at`, `size` in meters).
 
-## Cabinets (only for a furnished 3D model)
+## Cabinets and shelves (only for a furnished 3D model)
 
 `cabinets` stands beside `levels` too. You write the list from the 3D model (see
 `reading-3d-models.md`), and `scripts/measure.mjs` checks it and takes out what the model does
@@ -97,7 +97,8 @@ not show. `[]` means you looked and there are none. Never write it for a floor p
 `{"room": "kitchen", "at": [6.2, 0.3], "size": [0.6, 0.6], "bottom": 0, "top": 0.9}`
 
 `at` is the middle and `size` the extent along x and y on the plan (not turned, unlike a
-fixture); `bottom` and `top` are heights above the floor. All in meters.
+fixture); `bottom` and `top` are heights above the floor. All in meters. The script adds
+`"open": true` to open shelves; you do not need to.
 
 ## Rooms
 
@@ -182,6 +183,7 @@ fixture); `bottom` and `top` are heights above the floor. All in meters.
 | `washing_machine` | 0.6 × 0.6 × 0.85 | Needed for the laundry trek. |
 | `dryer` | 0.6 × 0.6 × 0.85 | Counts as the drying spot when there is no drying rack. |
 | `drying_rack` | 1.5 × 0.6 × 1.5 | Where clothes hang to dry. For rods outside a window or low wall use `"room": "outside"`, within 1 m of the room. |
+| `equipment` | 0.6 × 0.6 × 0.9 | Anything else that stands on the floor and has no word here, such as a treadmill, a piano or a water heater. Give its `size`. It is drawn as a blue block and people walk around it. |
 | `aircon_outdoor_unit` | 0.8 × 0.35 × 0.6 | See below. |
 
 Furniture must leave a way through: a person needs a gap at least 0.5 m wide. If the plan

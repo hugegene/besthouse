@@ -1,8 +1,25 @@
 /* The live replay of one home, shown inside a frame on that home's page. */
 html, body { margin: 0; height: 100%; background: #F6F2FB; overflow: hidden; font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 #gl { position: absolute; left: -99999px; }
-#frame { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; width: 100%; height: auto; display: block; }
-#play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: inherit; font-weight: 900; font-size: 22px; color: #fff; background: #4C157D; border: 0; border-radius: 999px; padding: 14px 28px; cursor: pointer; box-shadow: 0 5px 0 #1C0F2E, 0 10px 30px rgba(28, 15, 46, 0.35); }
+:root { --bar: 46px; }
+#frame { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar)); object-fit: contain; display: block; }
+#play { position: absolute; left: 50%; top: calc(50% - var(--bar) / 2); transform: translate(-50%, -50%); font: inherit; font-weight: 900; font-size: 22px; color: #fff; background: #4C157D; border: 0; border-radius: 999px; padding: 14px 28px; cursor: pointer; box-shadow: 0 5px 0 #1C0F2E, 0 10px 30px rgba(28, 15, 46, 0.35); }
 #play:hover { background: #5E1F96; }
-#sound { position: absolute; right: 10px; bottom: 10px; font: inherit; font-weight: 700; font-size: 12px; color: #4C157D; background: rgba(255, 255, 255, 0.85); border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer; }
-#status { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; color: #4C157D; font-weight: 700; font-size: 14px; pointer-events: none; }
+/* the bar under the picture, so that it never covers the cartoon */
+#tools { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); box-sizing: border-box; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 8px; background: #1C0F2E; color: #fff; }
+#tools button { flex: none; font: inherit; font-weight: 700; font-size: 12px; color: #4C157D; background: #fff; border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+#pause { min-width: 40px; }
+#time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+#line { position: relative; flex: 1; min-width: 0; height: 100%; }
+#seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; accent-color: #FCC316; cursor: pointer; touch-action: none; }
+#marks { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 5px; }
+#marks i { position: absolute; width: 2px; height: 100%; margin-left: -1px; background: #25B9DB; }
+/* an upright phone: the slider gets a line of its own, wide enough for a finger */
+@media (max-width: 480px) {
+  :root { --bar: 84px; }
+  #tools { flex-wrap: wrap; align-content: center; gap: 0 8px; }
+  #line { order: -1; flex: 0 0 100%; height: 40px; }
+  #time { margin-right: auto; }
+}
+.full, .full body { background: #1f2430; }
+#status { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) + 14px); margin: 0; text-align: center; color: #4C157D; font-weight: 700; font-size: 14px; pointer-events: none; }

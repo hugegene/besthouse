@@ -35,7 +35,7 @@ export function createFloorLegs(ctx, scenario) {
   const { fx, placer, house } = ctx;
   const legs = cues.legs;
   const props = new THREE.Group();
-  for (const leg of legs) if (!drawnAt(house.level, leg.at)) addLeg(props, leg);
+  for (const leg of legs) if (!drawnAt(house, leg.at)) addLeg(props, leg);
   const robot = makeRobot();
   ctx.scene.add(props, robot);
 

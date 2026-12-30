@@ -1,6 +1,8 @@
 // The website's pages, as plain HTML built on the server. Every piece of text that came
 // from a visitor goes through esc() before it is put into a page.
 
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { planSvg } from '../skills/besthouse/lib/schema/planSvg.js';
 import { describeScenario } from '../simulation/describe.js';
 import { videoSeconds } from '../simulation/player/videoSettings.js';
@@ -22,6 +24,15 @@ import { HAND_WASH_RULES as HAND } from '../simulation/engine/handWash.js';
 import { STANDARD_REFRIGERATOR, STANDARD_MATTRESS, LIMITS } from '../skills/besthouse/lib/schema/defaults.js';
 import { PLATFORM_NAMES, embedAddress } from './videoLinks.mjs';
 import { SUBMIT_LIMITS } from './clean.mjs';
+
+// The address of a stylesheet or script, with a mark that changes when the file does. A browser that
+// kept the old file then asks for the new one, so a new page is never shown with an old style.
+const marks = new Map();
+function marked(address, file) {
+  if (!marks.has(file)) marks.set(file, createHash('sha256').update(readFileSync(new URL(file, import.meta.url))).digest('hex').slice(0, 10));
+  return `${address}?v=${marks.get(file)}`;
+}
+const asset = (name) => marked(`/static/${name}`, `./public/${name}`);
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -75,7 +86,7 @@ export function layout({ title, description = '', body, nonce, site, path = '/',
 ${ogImage ? `<meta property="og:image" content="${esc(site + ogImage)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="canonical" href="${esc(full)}">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="${asset('site.css')}">
 ${extraHead}
 </head>
 <body>
@@ -164,7 +175,7 @@ function shareBar(row, site) {
       <a class="button ghost" href="${link('https://x.com/intent/post', { text: words, url: address })}" target="_blank" rel="noopener">Share link on X</a>
       <button class="button ghost" type="button" data-copy="${esc(address)}">Copy link</button>
     </div>
-    <script type="module" src="/static/share.js"></script>`;
+    <script type="module" src="${asset('share.js')}"></script>`;
 }
 
 export function housePage({ row, rank, videos, site, nonce }) {
@@ -194,16 +205,23 @@ export function housePage({ row, rank, videos, site, nonce }) {
   <div>
     <h1>${esc(row.name)}</h1>
     <p class="facts">${factsLine(row).map(esc).join(' · ')} · storey ${house.storey}</p>
+  </div>
+  <div class="result">
     <p class="total"><b>${result.total}</b><span>/ ${result.maxTotal}</span></p>
     <p class="rank">${rank ? `Number <b>${rank.rank}</b> of ${rank.of} on the <a href="/">leaderboard</a>` : 'Not listed on the leaderboard (only people with this link see it)'}</p>
+  </div>
+</section>
+<div class="replay">
+  <iframe src="/play/${esc(row.code)}" title="Cartoon replay of this home's scenarios" allow="autoplay; fullscreen"></iframe>
+</div>
+<p class="turn">Turn your phone sideways to fill the screen.</p>
+<section class="under">
+  <div>
     ${chips(result)}
     ${assumedWords(result) ? `<p class="code">${assumedWords(result)}: the grey ones need a furnished 3D model, and get <a href="/rules">a fixed ${ASSUMED_SHARE * 100} %</a> of their points.</p>` : ''}
     <p class="code">Home code <code>${esc(row.code)}</code> · <a href="/api/houses/${esc(row.code)}/house.json">house.json</a></p>
-    ${shareBar(row, site)}
   </div>
-  <div class="replay">
-    <iframe src="/play/${esc(row.code)}" title="Cartoon replay of this home's scenarios" loading="lazy" allow="autoplay"></iframe>
-  </div>
+  ${shareBar(row, site)}
 </section>
 <section>
   <h2>What happened</h2>
@@ -232,7 +250,7 @@ export function playPage({ code, nonce }) {
 <meta name="robots" content="noindex">
 <title>BestHouse replay</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/play.css">
+<link rel="stylesheet" href="${asset('play.css')}">
 <script type="importmap" nonce="${nonce}">
 { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
 </script>
@@ -241,10 +259,18 @@ export function playPage({ code, nonce }) {
 <canvas id="gl"></canvas>
 <canvas id="frame"></canvas>
 <button id="play" type="button" hidden>▶ Play</button>
-<button id="sound" type="button" hidden aria-pressed="true">Sound on</button>
+<div id="tools">
+  <button id="pause" type="button" disabled aria-label="Play">▶</button>
+  <div id="line"><div id="marks"></div><input id="seek" type="range" min="0" max="1" step="0.05" value="0" disabled aria-label="Place in the replay"></div>
+  <span id="time">0:00</span>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button><button id="full" type="button">Full screen</button></div>
 <p id="status">Building the home…</p>
-<script type="module" src="/simulation/player/main.js"></script>
-<script type="module" src="/static/play.js"></script>
+<script nonce="${nonce}">
+// a big screen gets a sharper picture
+if (Math.max(screen.width, screen.height) >= 1200) document.documentElement.dataset.source += '?shape=large';
+</script>
+<script type="module" src="${marked('/simulation/player/main.js', '../simulation/player/main.js')}"></script>
+<script type="module" src="${asset('play.js')}"></script>
 </body>
 </html>`;
 }
@@ -294,8 +320,8 @@ export function rulesPage({ site, nonce }) {
       'Needs a furnished 3D model. Number of furniture legs standing on the floor, each at most 15 cm wide, that a cleaning robot has to go around. A solid base, such as a cupboard standing flat on the floor, is not a leg. Yards and balconies are left out.',
       `up to ${LEGS.good}`, `up to ${LEGS.barely}`, 'more'],
     ['cabinets', 'Cabinets', CABINETS.maxPoints,
-      `Needs a furnished 3D model. Number of closed cabinets: kitchen units, wardrobes, cupboards, chests of drawers, bathroom and television cabinets. More cabinets mean more storage; ${CABINETS.full} or more earn every point. Each separately drawn cabinet counts once, whatever its size. Open shelves, refrigerators and washing machines do not count, and yards and balconies are left out.`,
-      `${CABINETS.good} or more`, `${CABINETS.barely} to ${CABINETS.good - 1}`, 'fewer'],
+      `Needs a furnished 3D model. The share of the home's volume that is storage: the outer size of every cabinet and shelf, closed or open (kitchen units, wardrobes, cupboards, chests of drawers, bookcases, wall shelves), divided by the floor of the indoor rooms times the ceiling height. ${CABINETS.full} % or more earns every point. Tables, beds, refrigerators and washing machines do not count, and yards and balconies are left out.`,
+      `${CABINETS.good} % or more`, `${CABINETS.barely} % or more`, 'less'],
     ['hand_wash', 'Hand-wash trip', HAND.maxPoints,
       `Needs a furnished 3D model. Seconds to carry hand-washed undergarments and socks from a basin to the nearest drying rack: walking at ${HAND.walkSpeed} m/s, plus ${HAND.doorSeconds} seconds per door. With several basins or racks, the quickest pair counts. Without a basin, the bathtub, the shower or the kitchen sink is used. A tumble dryer does not count.`,
       `at most ${HAND.goodSeconds} s`, `at most ${HAND.barelySeconds} s`, 'longer, or no rack'],
@@ -405,7 +431,7 @@ export function savePage({ row, site, nonce }) {
 <script type="importmap" nonce="${nonce}">
 { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/", "mediabunny": "/node_modules/mediabunny/dist/bundles/mediabunny.min.mjs" } }
 </script>
-<script type="module" src="/static/save.js"></script>`;
+<script type="module" src="${asset('save.js')}"></script>`;
   return layout({ title: `Save the video of ${row.name}`, description: 'Make a video file of this replay in your browser.', body, nonce, site, path: `/save/${row.code}` });
 }
 

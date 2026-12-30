@@ -9,7 +9,7 @@
 
 import { levelWalls, mainLevel, roomAt, distPointSegment } from './geometry.js';
 import { OUTDOOR_ROOM_TYPES } from './defaults.js';
-import { checkCabinets } from './cabinets.js';
+import { checkCabinets, CABINET_LIMITS } from './cabinets.js';
 
 export const CLEANING_LIMITS = {
   cell: 0.05, // meters, the size of a cube
@@ -171,7 +171,24 @@ export function measureCleaning(triangles, house) {
     }
     return all ? open / all : 1;
   };
-  const cabinets = Array.isArray(house.cabinets) ? checkCabinets(house.cabinets, house, airShare) : null;
+  // Is there a board inside an open cabinet, over at least half of it, with room to put things on it?
+  const hasShelf = (c) => {
+    const col = column(c.at[0], c.at[1]);
+    if (col < 0 || roomOf[col] < 0) return false;
+    const floor = floors[roomOf[col]], from = Math.max(1, cube(c.bottom - floor)); // the floor itself is no shelf
+    for (let k = from; k < nz && k * C + CABINET_LIMITS.overShelf <= c.top - floor + 1e-6; k++) {
+      let held = 0, all = 0;
+      for (let y = c.at[1] - c.size[1] / 2 + C / 2; y < c.at[1] + c.size[1] / 2; y += C) for (let x = c.at[0] - c.size[0] / 2 + C / 2; x < c.at[0] + c.size[0] / 2; x += C) {
+        const at = column(x, y);
+        if (at < 0) continue;
+        all++;
+        if (solid[k * plane + at]) held++;
+      }
+      if (all && held / all >= 0.5) return true;
+    }
+    return false;
+  };
+  const cabinets = Array.isArray(house.cabinets) ? checkCabinets(house.cabinets, house, airShare, hasShelf) : null;
 
   // Dusty cubes: they hold a piece that is not too steep, with open air right above it.
   const steepest = Math.cos((L.steepest * Math.PI) / 180);

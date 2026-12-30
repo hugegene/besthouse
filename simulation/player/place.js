@@ -4,8 +4,11 @@
 import { NON_BLOCKING_FIXTURES } from '../../skills/besthouse/lib/schema/defaults.js';
 import { roomAt, distPointSegment, distPointFixture } from '../../skills/besthouse/lib/schema/geometry.js';
 
-export function makePlacer(level, info) {
-  const blockers = (level.fixtures || []).filter((f) => !NON_BLOCKING_FIXTURES.has(f.type) && f.room !== 'outside');
+export function makePlacer(level, info, cabinets = []) {
+  const blockers = [
+    ...(level.fixtures || []).filter((f) => !NON_BLOCKING_FIXTURES.has(f.type) && f.room !== 'outside'),
+    ...cabinets.filter((c) => c.bottom < 1.2).map((c) => ({ at: c.at, size: [c.size[0], c.size[1], c.top] })),
+  ];
 
   // How far a point is from the nearest wall or furniture; -1 when it is not on a floor
   // (or not in the room asked for).

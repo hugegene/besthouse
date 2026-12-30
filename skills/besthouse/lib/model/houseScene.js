@@ -5,7 +5,7 @@
 // "up" direction points away from a camera that stands on the plan's bottom edge.
 
 import * as THREE from 'three';
-import { levelWalls, levelBounds, fixtureSize, mainLevel, wallSpans, airconLedge, distPointSegment } from '../schema/geometry.js';
+import { levelWalls, levelBounds, fixtureSize, mainLevel, wallSpans, airconLedge, distPointSegment, distPointFixture, roomAt } from '../schema/geometry.js';
 import { STANDARD_REFRIGERATOR, DEFAULTS } from '../schema/defaults.js';
 
 export const PALETTE = {
@@ -232,8 +232,76 @@ const BUILDERS = {
     const fan = addCylinder(g, 0.2, 0.2, 0.02, 0x495057, -w * 0.15, h / 2, d / 2, 16);
     fan.rotation.x = Math.PI / 2;
   },
-  cooker_hood() {},
+  cooker_hood(g, w, d, h) { // see-through, so that the stove under it stays in view
+    const steel = mat(0x9fb4c4, { transparent: true, opacity: 0.45, depthWrite: false });
+    addBox(g, w, 0.08, d, steel, 0, 1.55, 0).castShadow = false;
+    addBox(g, w * 0.4, 0.75, d * 0.35, 0xb8c4ce, 0, 1.97, -d / 2 + (d * 0.35) / 2);
+    addBox(g, w, 0.09, 0.03, 0x6c7a86, 0, 1.55, d / 2);
+  },
+  equipment(g, w, d, h) {
+    addBox(g, w, h, d, 0x5c7cfa, 0, h / 2, 0);
+    addBox(g, w * 0.8, 0.02, d * 0.8, 0xbac8ff, 0, h + 0.01, 0);
+    addBox(g, w * 0.7, h * 0.25, 0.02, 0xffd43b, 0, h * 0.7, d / 2 + 0.01);
+  },
 };
+
+// A cabinet with doors, or open shelves with things on them. Its origin is the middle of its bottom
+// and its front is +Z. g.userData.doors lists the doors: { pivot, way }; turn pivot.rotation.y by
+// `way` times an angle to open one.
+export function makeCabinet(w, d, h, { open = false, color = 0xd9b48f, trim = 0x8a6a4a } = {}) {
+  const g = new THREE.Group(), doors = [], t = Math.min(0.03, d / 5, h / 5);
+  addBox(g, w, h, t, color, 0, h / 2, -d / 2 + t / 2);
+  for (const sx of [-1, 1]) addBox(g, t, h, d - t, color, sx * (w / 2 - t / 2), h / 2, t / 2);
+  addBox(g, w - 2 * t, t, d - t, color, 0, t / 2, t / 2);
+  addBox(g, w + 0.01, t, d + 0.01, color, 0, h - t / 2, 0);
+  const boards = Math.max(open ? 1 : 0, Math.round(h / 0.38) - 1);
+  for (let k = 0; k <= boards; k++) {
+    const y = k * (h / (boards + 1));
+    if (k) addBox(g, w - 2 * t, t, d - t, trim, 0, y, t / 2);
+    if (!open) continue;
+    for (let i = 0, x = -w / 2 + 0.08; x < w / 2 - 0.08; i++, x += 0.09) { // books, a gap here and there
+      if ((i * 7 + k * 3) % 5 === 0) continue;
+      const tall = Math.min(0.24, h / (boards + 1) - 2 * t) * (0.75 + 0.05 * ((i * 3 + k) % 6));
+      if (tall > 0.03) addBox(g, 0.07, tall, d * 0.6, LAUNDRY_COLORS[(i * 5 + k * 2) % LAUNDRY_COLORS.length], x, y + t + tall / 2, 0.02);
+    }
+  }
+  if (!open) {
+    const leaves = Math.max(1, Math.round(w / 0.5)), wide = w / leaves;
+    for (let i = 0; i < leaves; i++) {
+      const way = i % 2 === 0 ? -1 : 1, pivot = new THREE.Group(); // hinged at its outer edge, two and two
+      pivot.position.set(-w / 2 + i * wide + (way < 0 ? 0 : wide), 0, d / 2);
+      addBox(pivot, wide - 0.015, h - t - 0.01, 0.025, color, (-way * wide) / 2, (h - t) / 2, 0.012);
+      addBox(pivot, 0.03, Math.min(0.2, h * 0.4), 0.03, trim, -way * (wide - 0.07), h * 0.55, 0.035);
+      g.add(pivot);
+      doors.push({ pivot, way });
+    }
+  }
+  g.userData.doors = doors;
+  return g;
+}
+
+// Which way a cabinet of house.json faces, as a fixture's rotation (0, 90, 180 or 270): away from
+// the wall it stands against, and with its long side to the front when there is a choice.
+export function cabinetRotation(level, info, c) {
+  let best = 0, most = -Infinity;
+  for (const [rotation, dir] of [[0, [0, -1]], [90, [1, 0]], [180, [0, 1]], [270, [-1, 0]]]) {
+    const k = dir[0] ? 0 : 1, p = [0, 1].map((i) => c.at[i] + dir[i] * (c.size[i] / 2 + 0.35));
+    const wall = Math.min(0.8, ...info.walls.map((w) => distPointSegment(p, w.a, w.b)));
+    const score = (roomAt(level, p) === c.room ? 2 : 0) + wall + (c.size[1 - k] > 1.15 * c.size[k] ? 0.6 : 0);
+    if (score > most) { most = score; best = rotation; }
+  }
+  return best;
+}
+
+// Puts a cabinet of house.json where it belongs. `grow` makes it a little larger on every side.
+export function placeCabinet(level, info, c, options = {}, grow = 0) {
+  const rotation = cabinetRotation(level, info, c), turned = rotation % 180 !== 0, bottom = Math.max(0, c.bottom);
+  const g = makeCabinet(c.size[turned ? 1 : 0] + grow, c.size[turned ? 0 : 1] + grow, c.top - bottom + grow / 2, { open: c.open, ...options });
+  g.position.copy(toWorld(c.at[0], c.at[1], bottom));
+  g.rotation.y = (rotation * Math.PI) / 180;
+  g.name = c.open ? 'shelves' : 'cabinet';
+  return g;
+}
 
 function makeFixture(fx) {
   const [w, d, h] = fixtureSize(fx);
@@ -258,7 +326,7 @@ function makeFixture(fx) {
  *                  wherever the wall is tall enough to reach it, and a door gets a piece of
  *                  wall above it.
  *   wallThickness  drawn thickness of walls
- * Returns { group, level, info, bounds, wallHeight, doors, windows, walls, fixtures, refrigerator }.
+ * Returns { group, level, info, bounds, wallHeight, doors, windows, walls, fixtures, refrigerator, cabinets }.
  *   doors:   Map of door id -> { record, frame, over, jambs: [{ mesh, away, length, home }] }
  *            (over: the piece of wall above the door, or null)
  *   windows: [{ record, pane, frame }]
@@ -437,5 +505,17 @@ export function buildHouseScene(house, { wallHeight = 2.6, wallThickness = 0.1 }
     if (fx.type === 'refrigerator') refrigerator = { fixture: fx, object };
   }
 
-  return { group, level, info, bounds, wallHeight, doors, windows, walls, fixtures, refrigerator };
+  // Cabinets and shelves listed from a furnished 3D model, except those the furniture above already shows
+  const cabinets = [];
+  for (const c of house.cabinets || []) {
+    const shown = (level.fixtures || []).some((f) => {
+      const [w, d, h] = fixtureSize(f);
+      return !['cooker_hood', 'shower'].includes(f.type) && c.bottom < h - 0.05 && w * d > 0.5 * c.size[0] * c.size[1] && distPointFixture(c.at, f) < 0.05;
+    });
+    const object = shown ? null : placeCabinet(level, info, c, {}, -0.01);
+    if (object) group.add(object);
+    cabinets.push({ cabinet: c, object });
+  }
+
+  return { group, level, info, bounds, wallHeight, doors, windows, walls, fixtures, refrigerator, cabinets };
 }

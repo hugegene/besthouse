@@ -80,17 +80,21 @@ answer about north, leave `north` out: the side with the most window is taken to
 
 ## 6. List the cabinets, then count what there is to clean
 
-If the model is furnished, write every cabinet into `cabinets` in `house.json` (format in
-`house-format.md`). More cabinets score higher, so count what is there and nothing else:
+If the model is furnished, write every cabinet and shelf, closed or open, into `cabinets` in `house.json` (format in
+`house-format.md`). Their share of the home's volume is
+scored and more is better, so write their real sizes and nothing else:
 
-- **Counts:** closed storage: kitchen base, wall and tall units, wardrobes (also those that are
-  already in `fixtures`), cupboards, chests of drawers, bedside, shoe, television and bathroom cabinets.
-- **Does not count:** open shelves, tables, desks without a cabinet, beds, sofas, refrigerators,
+- **Counts:** storage, closed or open: kitchen base, wall and tall units, wardrobes (also those that are
+  already in `fixtures`), cupboards, chests of drawers, bedside, shoe, television and bathroom cabinets,
+  bookcases, open shelving, shoe racks and wall shelves.
+- **Does not count:** tables, desks without a cabinet, beds, sofas, refrigerators,
   ovens, washing machines, anything in a yard or on a balcony.
+- **Open shelves:** the box runs from the lowest to the highest part of the unit. For a single wall
+  board, or when the top board is open above, let the box end 0.3 m over that board.
 - **One cabinet is one separately drawn body**, however many doors or drawers it has. A kitchen
   run drawn as one body is one cabinet; six units side by side are six.
 
-Start from `storageNames` in the report: things named like a cabinet, ready to copy (add `room`).
+Start from `storageNames` in the report: things named like a cabinet or shelf, ready to copy (add `room`).
 Take out what is not a cabinet, and add the ones with other names, from `objects` and the pictures.
 Cabinets on the wall do not show in the lower cut. Example: `{"name": "Wall_Cabinet_3", "at": [6.2, 0.2],
 "size": [0.6, 0.35], "bottom": 1.4, "top": 2.1}` becomes `{"room": "kitchen", "at": [6.2, 0.2],

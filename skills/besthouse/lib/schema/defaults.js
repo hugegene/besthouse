@@ -40,6 +40,7 @@ export const FIXTURE_SIZES = {
   dryer: [0.6, 0.6, 0.85],
   drying_rack: [1.5, 0.6, 1.5],
   aircon_outdoor_unit: [0.8, 0.35, 0.6],
+  equipment: [0.6, 0.6, 0.9], // anything else that stands on the floor: a treadmill, a piano, a water heater
 };
 
 // Fixtures that do not stand on the floor, so people can walk under or past them.

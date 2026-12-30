@@ -1,5 +1,5 @@
 // Tests for the cabinet criterion: checking a list of cabinets against known shapes, and turning
-// their number into points.
+// their volume into points.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { measureCleaning } from '../skills/besthouse/lib/schema/cleaning.js';
@@ -39,12 +39,13 @@ test('cabinets on the floor, side by side and on the wall are confirmed, also ab
   }
 });
 
-test('what is not in the model, open, too small, outdoors or listed twice is left out', () => {
+test('open shelves count; what is not in the model, a table, too small, outdoors or listed twice is left out', () => {
   const shelf = [3, 0.05, 0, 4, 0.45, 1.8];
   const open = [box(3, 0.05, 0, 3.02, 0.45, 1.8), box(3.98, 0.05, 0, 4, 0.45, 1.8), box(3, 0.05, 0, 4, 0.07, 1.8), ...[0.4, 0.9, 1.4, 1.78].map((z) => box(3, 0.05, z, 4, 0.45, z + 0.02))].flat();
-  const list = [cabinet(...base), cabinet(...base), cabinet(2, 2, 0, 2.6, 2.6, 0.9), cabinet(...shelf), cabinet(1, 0.05, 0, 1.1, 0.15, 0.1), cabinet(6, 1, 0, 6.6, 1.6, 0.9, 'yard'), { ...cabinet(...base), room: 'yard' }, {}, null];
-  const { kept, dropped } = check([box(...base), open, box(6, 1, 0, 6.6, 1.6, 0.9)], list);
-  assert.equal(kept.length, 1);
+  const table = [box(3, 2, 0.72, 4.2, 2.8, 0.75), ...[[3, 2], [4.15, 2], [3, 2.75], [4.15, 2.75]].map(([x, y]) => box(x, y, 0, x + 0.05, y + 0.05, 0.72))].flat();
+  const list = [cabinet(...base), cabinet(...base), cabinet(2, 2, 0, 2.6, 2.6, 0.9), cabinet(...shelf), cabinet(3, 2, 0, 4.2, 2.8, 0.75), cabinet(3, 3.5, 1.4, 4, 3.8, 1.72), cabinet(1, 0.05, 0, 1.1, 0.15, 0.1), cabinet(6, 1, 0, 6.6, 1.6, 0.9, 'yard'), { ...cabinet(...base), room: 'yard' }, {}, null];
+  const { kept, dropped } = check([box(...base), open, table, box(3, 3.5, 1.4, 4, 3.8, 1.42), box(6, 1, 0, 6.6, 1.6, 0.9)], list);
+  assert.deepEqual(kept.map((c) => !!c.open), [false, true, true]); // the cabinet, the shelves and a single wall board
   assert.deepEqual(dropped.map((d) => d.why.split(' ')[0]), ['already', 'nothing', 'nothing', 'too', 'yards', 'its', 'needs', 'needs']);
 });
 
@@ -55,13 +56,24 @@ test('without a list nothing is said about cabinets', () => {
 const one = cabinet(...base);
 const cleaning = { source: '3d-model', surfaces: Array.from({ length: 6 }, () => ({ room: 'kitchen', at: [1, 1], height: 0.7, area: 0.5 })), legs: [] };
 const having = (n) => ({ ...house(), cleaning, cabinets: Array.from({ length: n }, () => one) });
+// cabinets of 0.5 m³ that do not touch, in a kitchen of 5 x 4 x 2.5 = 50 m³: 1 % each
+const filled = (n, more = {}) => {
+  const home = { ...house(), cleaning, cabinets: Array.from({ length: n }, (_, i) => cabinet((i % 5) * 0.9, Math.floor(i / 5) * 1.2, 0, (i % 5) * 0.9 + 0.5, Math.floor(i / 5) * 1.2 + 1, 1)).map((c) => ({ ...c, ...more })) };
+  home.levels[0].ceilingHeight = 2.5;
+  return home;
+};
 
-test('more cabinets score higher, and what was not counted is assumed', () => {
-  const points = [0, 2, 5, 8, 12, 18, 24].map((n) => scoreCabinets(having(n)).points);
-  assert.deepEqual(points, points.slice().sort((a, b) => a - b));
-  assert.equal(new Set(points).size, points.length);
-  assert.deepEqual([points[0], points.at(-1), scoreCabinets(having(150)).points], [0, 100, 100]);
-  assert.deepEqual([4, 5, 11, 12].map((n) => scoreCabinets(having(n)).outcome), ['FAIL', 'BARELY', 'BARELY', 'GOOD']);
+test('the share of the home that is storage gives the points, and what was not listed is assumed', () => {
+  const runs = [0, 1, 2, 3, 4, 6, 8].map((n) => scoreCabinets(filled(n)));
+  assert.deepEqual(runs.map((r) => r.measured.percent), [0, 1, 2, 3, 4, 6, 8]);
+  assert.deepEqual(runs.map((r) => r.outcome), ['FAIL', 'FAIL', 'BARELY', 'BARELY', 'GOOD', 'GOOD', 'GOOD']);
+  const points = runs.map((r) => r.points);
+  assert.deepEqual(points, [...new Set(points)].sort((a, b) => a - b));
+  assert.deepEqual([points[0], points.at(-1), scoreCabinets(filled(15)).points], [0, 100, 100]);
+  assert.equal(scoreCabinets(filled(4, { open: true })).points, points[4], 'open shelves count like closed cabinets');
+  assert.equal(scoreCabinets(filled(3, { room: 'yard' })).measured.percent, 0, 'not in a yard');
+  const small = filled(1), twice = filled(1); twice.cabinets.push({ ...twice.cabinets[0] });
+  assert.equal(scoreCabinets(twice).measured.percent, scoreCabinets(small).measured.percent, 'the same space counts once');
   for (const home of [house(), { ...house(), cabinets: [one] }, { ...house(), cleaning }]) assert.deepEqual([scoreCabinets(home).outcome, scoreCabinets(home).points], ['ASSUMED', 40]);
 });
 
@@ -70,6 +82,8 @@ test('the website keeps cabinets only from a furnished 3D model, in rooms of the
   const { house: kept, problems } = cleanHouse(sent);
   assert.deepEqual(problems, []);
   assert.equal(kept.cabinets.length, 3);
+  assert.equal(cleanHouse({ ...sent, cabinets: [{ ...one, open: true }] }).house.cabinets[0].open, true);
+  assert.notEqual(layoutHash(kept), layoutHash({ ...kept, cabinets: kept.cabinets.map((c) => ({ ...c, top: 2 })) }), 'another size is another home');
   assert.notEqual(layoutHash(kept), layoutHash({ ...kept, cabinets: undefined }));
   assert.equal(cleanHouse({ ...sent, cleaning: undefined }).house.cabinets, undefined);
   assert.match(cleanHouse({ ...sent, cabinets: [{ ...one, room: 'garage' }] }).problems[0], /not a room/);

@@ -96,7 +96,15 @@ test('a home is scored again by the website, gets a page, and the same layout is
   assert.ok(play.data.result.scenarios.slice(0, 10).every((s) => s.cues), 'with the animation instructions');
   assert.ok(play.data.result.scenarios.slice(10).every((s) => s.assumed && !s.cues), 'a floor plan has no animations for the criteria that need a 3D model');
   assert.ok(play.data.video.width > play.data.video.height, 'the live replay is horizontal');
+  assert.equal((await call('GET', `/api/play/${sent.data.code}?shape=large`, undefined, {})).data.video.width, 1920);
   assert.equal((await page(`/play/${sent.data.code}`)).status, 200);
+
+  // a browser that kept files of an older version must not mix them with a new page
+  const style = /href="(\/static\/site\.css\?v=[0-9a-f]{10})"/.exec(home.text)[1];
+  const first = await fetch(`${site.origin}${style}`);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('cache-control'), 'no-cache');
+  assert.equal((await fetch(`${site.origin}${style}`, { headers: { 'If-None-Match': first.headers.get('etag') } })).status, 304);
 
   // what the sender is told, and what the save page loads
   assert.ok(sent.data.scenarios.every((s) => s.says.length > 10), 'every outcome in a sentence');
@@ -429,15 +437,15 @@ test('floor plans and 3D models share one leaderboard, and assumed points are sh
   const plain = await call('POST', '/api/houses', { house });
   assert.equal(plain.data.scenarios.filter((s) => s.assumed).length, 4);
   assert.match((await page(`/h/${plain.data.code}`)).text, /4 of 14 criteria assumed/);
-  const room = house.levels[0].rooms[0].id, at = house.levels[0].rooms[0].outline[0];
+  const { id: room, outline: [at] } = house.levels[0].rooms.find((r) => r.type === 'living');
   house.cleaning = { source: '3d-model', surfaces: Array.from({ length: 12 }, () => ({ room, at, height: 0.7, area: 0.5 })), legs: Array.from({ length: 9 }, () => ({ room, at, size: 0.05 })) };
-  house.cabinets = Array.from({ length: 14 }, () => ({ room, at, size: [0.6, 0.6], bottom: 0, top: 0.9 }));
+  house.cabinets = Array.from({ length: 14 }, (_, i) => ({ room, at: [at[0] + 0.6 * i, at[1]], size: [0.6, 0.6], bottom: 0, top: 0.9 }));
   const sent = await call('POST', '/api/houses', { house });
   assert.equal(sent.status, 201, 'the same layout with counts is a new entry');
   assert.ok(sent.data.total > plain.data.total);
   assert.equal(sent.data.maxTotal, 1000);
   assert.match(sent.data.scenarios[11].says, /9 legs/);
-  assert.match(sent.data.scenarios[12].says, /14 cabinets/);
+  assert.match(sent.data.scenarios[12].says, /of the home's volume is storage: 14 cabinets/);
   assert.match(sent.data.scenarios[13].says, /hand-washed socks/);
   assert.doesNotMatch((await page(`/h/${sent.data.code}`)).text, /criteria assumed/);
   const { top } = (await call('GET', '/api/leaderboard', undefined, {})).data;

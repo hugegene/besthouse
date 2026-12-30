@@ -44,10 +44,11 @@ try {
     }
   };
   visit(holder);
-  // Things named like a cabinet, wherever they sit in the file: the list above shows a kitchen as
+  // Things named like a cabinet or a shelf, wherever they sit in the file: the list above shows a kitchen as
   // one thing. A group is split only into parts that stand apart from each other.
   const STORAGE = /cabinet|cupboard|wardrobe|closet|armoire|dresser|drawers|sideboard|credenza|pantry|vanity|night_?stand|bedside|locker/i;
   const PART = /(door|handle|knob|hinge|leg|foot|panel|shelf|front|back|side|top)s?[\s_.\-]*(l|r|left|right)?[\s_.\-]*\d*$/i;
+  const OPEN = /book[\s_.\-]*(shelf|case)|shelves|shelving|(wall|open|floating)[\s_.\-]*shelf|shoe[\s_.\-]*rack/i;
   const boxOf = (o) => new THREE.Box3().setFromObject(o);
   const volume = (b) => { const s = b.getSize(new THREE.Vector3()); return s.x * s.y * s.z; };
   const apart = (list) => list.every((a, i) => list.slice(i + 1).every((b) => {
@@ -56,7 +57,7 @@ try {
   }));
   const storageIn = (parent) => parent.children.flatMap((o) => {
     const inside = storageIn(o);
-    if (!STORAGE.test(o.name) || PART.test(o.name)) return inside;
+    if (!OPEN.test(o.name) && (!STORAGE.test(o.name) || PART.test(o.name))) return inside;
     return inside.length > 1 && apart(inside) ? inside : [o];
   });
   const storage = storageIn(holder).map((o) => {

@@ -31,9 +31,10 @@ not work out a score yourself. The rules are on the website's `/rules` page.
   cupboards up to the ceiling; fewer small tables and ledges.
 - **Legs on the floor** (furnished 3D models only): furniture on a solid base or fixed to the
   wall; one bench instead of several chairs.
-- **Cabinets** (furnished 3D models only): more closed cabinets, such as wall units above the
-  kitchen counter, a wardrobe in every bedroom, a cabinet under the basin. Cabinets up to the
-  ceiling add no surface to dust.
+- **Cabinets** (furnished 3D models only): more of the home's volume as cabinets and shelves, closed
+  or open (4 % is GOOD, 8 % earns every point), such as wall units above the
+  kitchen counter, a wardrobe in every bedroom, a cabinet under the basin. Closed cabinets up
+  to the ceiling add no surface to dust; every open shelf does.
 - **Hand-wash trip** (furnished 3D models only): a drying rack close to a bathroom basin, with few
   doors on the way, such as a rack in the yard beside the bathroom. A tumble dryer does not count.
 

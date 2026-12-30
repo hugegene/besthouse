@@ -103,7 +103,7 @@ export function cleanHouse(raw) {
     if (raw.cabinets !== undefined && raw.cabinets !== null) {
       house.cabinets = listOf(raw.cabinets, 'cabinets', SUBMIT_LIMITS.cabinets).map((c) => ({
         ...spot(c, 'a cabinet'), size: Array.isArray(c?.size) && c.size.length === 2 ? c.size.map((v) => num(v, 'a cabinet "size"', 0.1, 10)) : bad('a cabinet "size" must be a pair of numbers'),
-        bottom: num(c?.bottom, 'a cabinet "bottom"', -1, 6), top: num(c?.top, 'a cabinet "top"', 0, 6),
+        bottom: num(c?.bottom, 'a cabinet "bottom"', -1, 6), top: num(c?.top, 'a cabinet "top"', 0, 6), ...(c?.open === true ? { open: true } : {}),
       }));
     }
   }

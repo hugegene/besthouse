@@ -52,7 +52,7 @@ try {
   if (found.surfaces < 5) throw new Error('the model looks unfurnished, so these counts were not written into the house file');
   if (cabinets) {
     for (const { cabinet, why } of cabinets.dropped) console.log(`left out cabinet at [${cabinet?.at}] in "${cabinet?.room}": ${why}`);
-    console.log(`confirmed ${cabinets.kept.length} of ${house.cabinets.length} cabinets`);
+    console.log(`confirmed ${cabinets.kept.length} of ${house.cabinets.length} cabinets and shelves (${cabinets.kept.filter((c) => c.open).length} open)`);
   } else console.log('note    house.json has no "cabinets" list, so that criterion will be ASSUMED. List them (an empty list when there are none) and run this again.');
   writeFileSync(houseFile, `${JSON.stringify({ ...house, cleaning, ...(cabinets ? { cabinets: cabinets.kept } : {}) }, null, 1)}\n`);
   console.log(`wrote   ${houseFile}`);
