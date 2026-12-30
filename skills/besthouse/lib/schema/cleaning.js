@@ -1,5 +1,7 @@
 // Counts what makes a furnished home hard to clean, from the triangles of its 3D model:
-//   surfaces  exposed flat or slanted surfaces that catch dust (the floor is left out)
+//   dust      m² of open surface that dust can settle on, seen from above: everything that does not
+//             stand upright, except the floor and the tops of the cabinets listed in house.json
+//   surfaces  the pieces of it that are big enough to show in the animation
 //   legs      small feet standing on the floor, which a cleaning robot has to go around
 // It only measures; what the numbers are worth is decided by the website.
 //
@@ -14,9 +16,10 @@ import { checkCabinets, CABINET_LIMITS } from './cabinets.js';
 export const CLEANING_LIMITS = {
   cell: 0.05, // meters, the size of a cube
   minHeight: 0.1, // lower things (rugs, thresholds, shower trays) belong to the floor
-  steepest: 60, // degrees from level; dust slides off anything steeper
-  minArea: 0.01, // m², seen from above
-  minWidth: 0.05, // thinner edges (door tops, rails) do not count
+  steepest: 89, // degrees from level; anything steeper stands upright
+  minArea: 0.01, // m², seen from above; smaller pieces add to `dust` but are not listed
+  minWidth: 0.05, // the same for thinner edges (door tops, rails)
+  overTop: 0.06, // a worktop this much above the box of its cabinet is still the cabinet's top
   legSize: 0.15, // a foot wider than this is a solid base, not a leg
   legCut: 0.0347, // height above the floor at which feet are looked for
   most: 400, // of each kind are kept, the biggest first
@@ -59,6 +62,7 @@ export function measureCleaning(triangles, house) {
   // Walks over a triangle in small steps: visit(x, y, z, area of one step seen from above).
   const T = triangles;
   const upright = new Float32Array(count); // 1: level, 0: standing upright
+  const facing = new Float32Array(count * 3); // the direction it faces, on its upper side
   const sweep = (t, visit) => {
     const o = t * 9;
     const P = [0, 3, 6].map((k) => [T[o + k], T[o + k + 1], T[o + k + 2]]);
@@ -88,6 +92,7 @@ export function measureCleaning(triangles, house) {
     const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
     const size = Math.hypot(cx, cy, cz);
     upright[t] = size > 0 ? Math.abs(cz) / size : 0;
+    if (size > 0) facing.set([cx, cy, cz].map((v) => (v / size) * (cz < 0 ? -1 : 1)), t * 3);
   }
 
   // The floor of each room: the level face below 35 cm that covers most of it (the higher one
@@ -190,34 +195,54 @@ export function measureCleaning(triangles, house) {
   };
   const cabinets = Array.isArray(house.cabinets) ? checkCabinets(house.cabinets, house, airShare, hasShelf) : null;
 
-  // Dusty cubes: they hold a piece that is not too steep, with open air right above it.
+  // The top of a listed cabinet, with the worktop that lies on it.
+  const tops = (cabinets ? cabinets.kept : []).map((c) => {
+    const col = column(c.at[0], c.at[1]), top = c.top - floors[roomOf[col]];
+    return { room: roomOf[col], x: c.at[0], y: c.at[1], w: c.size[0] / 2 + C, d: c.size[1] / 2 + C, low: top - L.overTop, high: top + L.overTop };
+  });
+  const onCabinet = (x, y, h, room) => tops.some((c) => c.room === room && h >= c.low && h <= c.high && Math.abs(x - c.x) <= c.w && Math.abs(y - c.y) <= c.d);
+
+  // Dusty cubes: they hold a piece that does not stand upright, with open air above it (or, on a
+  // slope, in front of its upper side).
   const steepest = Math.cos((L.steepest * Math.PI) / 180);
   const dusty = new Map(); // cube -> { area, slanted, height }
+  const isAir = (x, y, h) => { const at = column(x, y), k = cube(h); return at >= 0 && k >= 0 && k < nz && air[k * plane + at] === 1; };
   for (let t = 0; t < count; t++) {
     if (upright[t] < steepest - 1e-6 || !inReach(t)) continue;
+    const slanted = upright[t] < 0.97, [fx, fy, fz] = facing.subarray(t * 3, t * 3 + 3);
     sweep(t, (x, y, z, area) => {
       const at = column(x, y);
-      if (at < 0 || roomOf[at] < 0 || inWall[at]) return;
+      if (at < 0 || roomOf[at] < 0) return;
       const h = z - floors[roomOf[at]], k = cube(h);
-      if (h < L.minHeight - 1e-6 || h > ceiling || k + 1 >= nz || !air[(k + 1) * plane + at]) return;
+      if (h < L.minHeight - 1e-6 || h > ceiling || k + 1 >= nz) return;
+      if (!air[(k + 1) * plane + at] && !(slanted && isAir(x + fx * 1.5 * C, y + fy * 1.5 * C, h + fz * 1.5 * C))) return;
+      if (onCabinet(x, y, h, roomOf[at])) return;
       const d = dusty.get(k * plane + at) || { area: 0, slanted: 0, height: 0 };
       d.area += area; d.height += h * area;
-      if (upright[t] < 0.97) d.slanted += area;
+      if (slanted) d.slanted += area;
       dusty.set(k * plane + at, d);
     });
+  }
+  // Seen from above, cubes right on top of each other are one piece: together they count once.
+  for (const [c, d] of dusty) {
+    if (dusty.has(c + plane)) continue;
+    let left = C * C;
+    for (let b = c, e = d; e; b -= plane, e = dusty.get(b)) { e.counts = Math.min(e.area, left); left -= e.counts; }
   }
 
   // Dusty cubes that touch make one surface. A step of more than one cube starts a new one,
   // except on a slope.
   const surfaces = [], done = new Set();
+  let dust = 0;
   for (const start of dusty.keys()) {
     if (done.has(start)) continue;
     done.add(start);
-    const s = { area: 0, slanted: 0, height: 0, x: 0, y: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, rooms: new Map() };
+    const s = { free: false, area: 0, slanted: 0, height: 0, x: 0, y: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, rooms: new Map() };
     const stack = [start];
     while (stack.length) {
       const c = stack.pop(), d = dusty.get(c), at = c % plane, i = at % nx, j = (at - i) / nx, k = (c - at) / plane;
-      const area = Math.min(d.area, C * C); // a face drawn twice counts once
+      const area = d.counts;
+      if (!inWall[at]) s.free = true;
       s.area += area; s.x += i * area; s.y += j * area;
       s.height += (d.height / d.area) * area; s.slanted += (d.slanted / d.area) * area;
       s.x0 = Math.min(s.x0, i); s.x1 = Math.max(s.x1, i); s.y0 = Math.min(s.y0, j); s.y1 = Math.max(s.y1, j);
@@ -231,6 +256,8 @@ export function measureCleaning(triangles, house) {
         stack.push(b);
       }
     }
+    if (!s.free) continue; // window sills and skirting boards belong to the wall
+    dust += s.area;
     const longest = Math.max(s.x1 - s.x0 + 1, s.y1 - s.y0 + 1) * C;
     if (s.area < L.minArea || s.area / longest < L.minWidth * 0.9) continue;
     const room = [...s.rooms].sort((a, b) => b[1] - a[1])[0][0];
@@ -243,7 +270,7 @@ export function measureCleaning(triangles, house) {
 
   const legs = findLegs(T, count, inReach, { minX, minY, maxX, maxY, column, roomOf, rooms, floors, nearWall, starts: middles(0.1, 1.8).map((at) => [minX + ((at % nx) + 0.5) * C, minY + (Math.floor(at / nx) + 0.5) * C]) });
   return {
-    cleaning: { source: '3d-model', surfaces: surfaces.slice(0, L.most), legs: legs.slice(0, L.most) },
+    cleaning: { source: '3d-model', dust: r2(dust), surfaces: surfaces.slice(0, L.most), legs: legs.slice(0, L.most) },
     found: { surfaces: surfaces.length, legs: legs.length },
     ...(cabinets ? { cabinets } : {}), // only when house.json lists them
   };

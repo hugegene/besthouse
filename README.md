@@ -74,8 +74,8 @@ one for washing by hand:
 
 | Criterion | The question |
 |---|---|
-| Dust catchers | How many exposed flat or slanted surfaces are there to dust, apart from the floor? |
-| Legs on the floor | How many furniture legs does a cleaning robot have to go around? |
+| Dust catchers | How much open surface can dust settle on, compared with the floor area? (Cabinet tops do not count.) |
+| Legs on the floor | How many furniture legs does a cleaning robot have to go around, on every 10 m² of floor? |
 | Cabinets | How much of the home's volume is cabinets and shelves, closed or open? More is better. |
 | Hand-wash trip | How many seconds does it take to carry hand-washed undergarments and socks from the basin to the nearest drying rack? |
 

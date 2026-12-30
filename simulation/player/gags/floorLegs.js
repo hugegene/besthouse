@@ -73,10 +73,11 @@ export function createFloorLegs(ctx, scenario) {
   const driveTo = outcome === 'FAIL' ? 0.46 : 0.66;
   const ease = outcome === 'GOOD' ? easeInOut : (x) => x;
   const driven = (u) => ease(seg(u, 0.06, driveTo)) * L;
+  const rate = `${measured.perTen} legs per 10 m²`;
   const captions = {
-    GOOD: measured.count ? `Only ${measured.count} legs to go around. Spotless.` : 'No legs in the way at all. Spotless.',
-    BARELY: `${measured.count} legs to go around. It found most of them.`,
-    FAIL: `${measured.count} legs to go around. The robot has resigned.`,
+    GOOD: measured.count ? `Only ${rate}. Spotless.` : 'No legs in the way at all. Spotless.',
+    BARELY: `${rate}. It found most of them.`,
+    FAIL: `${rate}. The robot has resigned.`,
   };
   const words = `${measured.count} leg${measured.count === 1 ? '' : 's'}`;
 

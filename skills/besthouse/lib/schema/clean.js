@@ -94,6 +94,7 @@ export function cleanHouse(raw) {
     const spot = (s, what) => ({ room: ids.has(s?.room) ? s.room : bad(`${what} "room" is not a room of this home`), at: point(s?.at, `${what} "at"`) });
     house.cleaning = {
       source: '3d-model',
+      ...(raw.cleaning.dust === undefined ? {} : { dust: num(raw.cleaning.dust, 'the dust area', 0, 5000) }), // m²
       surfaces: listOf(raw.cleaning.surfaces, 'surfaces', SUBMIT_LIMITS.counted).map((s) => ({
         ...spot(s, 'a surface'), height: num(s?.height, 'a surface "height"', 0, 6), area: num(s?.area, 'a surface "area"', 0, 900), ...(s?.slanted === true ? { slanted: true } : {}),
       })),

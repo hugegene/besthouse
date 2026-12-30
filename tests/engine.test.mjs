@@ -147,18 +147,18 @@ test('every home is scored out of 1000, with 40 of 100 points for what a floor p
   assert.equal(plan.total, Math.round((1000 * (896 + 160)) / 1400));
   assert.equal(plan.maxTotal, 1000);
 
-  const level = house.levels[0], volume = (level.ceilingHeight ?? 2.6) * level.rooms.filter((r) => !['yard', 'balcony'].includes(r.type)).reduce((sum, r) => sum + Math.abs(polygonArea(r.outline)), 0);
-  // `storage`: the percentage of the home that is cabinets
-  const measured = (surfaces, legs, storage = 2) => scoreHouse({ ...house, cabinets: [{ room: 'kitchen', at: [1, 1], size: [1, (storage / 100) * volume], bottom: 0, top: 1 }], cleaning: {
-    surfaces: Array.from({ length: surfaces }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 0.5 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
+  const level = house.levels[0], floor = level.rooms.filter((r) => !['yard', 'balcony'].includes(r.type)).reduce((sum, r) => sum + Math.abs(polygonArea(r.outline)), 0), volume = floor * (level.ceilingHeight ?? 2.6);
+  // `dust`: open surfaces as a percentage of the floor; `storage`: the percentage of the home that is cabinets
+  const measured = (dust, legs, storage = 4) => scoreHouse({ ...house, cabinets: [{ room: 'kitchen', at: [1, 1], size: [1, (storage / 100) * volume], bottom: 0, top: 1 }], cleaning: {
+    dust: (dust / 100) * floor, surfaces: Array.from({ length: 12 }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 0.5 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
   } });
-  const trip = measured(28, 5).scenarios.at(-1); // from the basin to the balcony
+  const trip = measured(25, 5).scenarios.at(-1); // from the basin to the balcony
   assert.deepEqual([trip.id, trip.outcome, trip.measured.doors], ['hand_wash', 'BARELY', 2]);
-  assert.equal(measured(28, 5).total, Math.round((1000 * (896 + 158 + 40 + trip.points)) / 1400));
-  assert.ok(measured(28, 5, 6).total > measured(28, 5, 2).total);
-  assert.ok(!measured(28, 5).scenarios.some((s) => s.assumed));
-  assert.equal(measured(60, 40).total, Math.round((1000 * (896 + 120 + trip.points)) / 1400), 'the last BARELY is worth as much as not known');
-  assert.ok(measured(200, 100).total < plan.total);
+  assert.equal(measured(25, 5).total, Math.round((1000 * (896 + 150 + 40 + trip.points)) / 1400));
+  assert.ok(measured(25, 5, 6).total > measured(25, 5, 4).total);
+  assert.ok(!measured(25, 5).scenarios.some((s) => s.assumed));
+  assert.equal(measured(35, 40).total, Math.round((1000 * (896 + 120 + trip.points)) / 1400), 'the last BARELY is worth as much as not known');
+  assert.ok(measured(90, 100).total < plan.total);
 });
 
 test('each demo flat lands in the one outcome it was designed for, in all ten scenarios', () => {

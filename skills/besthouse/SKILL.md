@@ -129,8 +129,8 @@ need it.
 node "${CLAUDE_SKILL_DIR}/scripts/measure.mjs" besthouse-out/<name>.json <model file>
 ```
 
-Give it the same `--up`, `--scale` and `--floor` as `import.mjs`. It counts the surfaces that
-catch dust and the furniture legs on the floor, and writes them into `house.json` as `cleaning`.
+Give it the same `--up`, `--scale` and `--floor` as `import.mjs`. It measures the open area that
+catches dust (cabinet tops left out, so list the cabinets first), counts the furniture legs on the floor, and writes them into `house.json` as `cleaning`.
 It also checks every cabinet and shelf you listed against the model and takes out the ones it does not find.
 Never write or change `cleaning` yourself, and never make up counts or cabinets for a floor plan: without
 them the four criteria are marked ASSUMED and get a fixed 40 % of their points. If the counts look absurd next to

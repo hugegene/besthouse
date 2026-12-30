@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Counts, in a furnished 3D model, the surfaces that catch dust and the furniture legs on the
+// Measures, in a furnished 3D model, the open area that catches dust, counts the furniture legs on the
 // floor, checks the cabinets listed in house.json against the model, and writes the result into
 // the house.json that was read from that model.
 //
@@ -48,12 +48,12 @@ try {
     const s = cleaning.surfaces.filter((x) => x.room === room.id).length, l = cleaning.legs.filter((x) => x.room === room.id).length;
     if (s || l) console.log(`        ${room.id.padEnd(16)} ${String(s).padStart(3)} surfaces  ${String(l).padStart(3)} legs`);
   }
-  console.log(`counted ${found.surfaces} surfaces that catch dust, ${found.legs} legs on the floor`);
-  if (found.surfaces < 5) throw new Error('the model looks unfurnished, so these counts were not written into the house file');
+  console.log(`measured ${cleaning.dust} m² that catches dust (${found.surfaces} surfaces), ${found.legs} legs on the floor`);
+  if (!found.surfaces || found.surfaces + (cabinets ? cabinets.kept.length : 0) < 5) throw new Error('the model looks unfurnished, so these counts were not written into the house file');
   if (cabinets) {
     for (const { cabinet, why } of cabinets.dropped) console.log(`left out cabinet at [${cabinet?.at}] in "${cabinet?.room}": ${why}`);
     console.log(`confirmed ${cabinets.kept.length} of ${house.cabinets.length} cabinets and shelves (${cabinets.kept.filter((c) => c.open).length} open)`);
-  } else console.log('note    house.json has no "cabinets" list, so that criterion will be ASSUMED. List them (an empty list when there are none) and run this again.');
+  } else console.log('note    house.json has no "cabinets" list, so that criterion will be ASSUMED and the tops of cabinets count as dust area. List them (an empty list when there are none) and run this again.');
   writeFileSync(houseFile, `${JSON.stringify({ ...house, cleaning, ...(cabinets ? { cabinets: cabinets.kept } : {}) }, null, 1)}\n`);
   console.log(`wrote   ${houseFile}`);
 } catch (err) {

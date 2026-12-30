@@ -64,13 +64,13 @@ const filled = (n, more = {}) => {
 };
 
 test('the share of the home that is storage gives the points, and what was not listed is assumed', () => {
-  const runs = [0, 1, 2, 3, 4, 6, 8].map((n) => scoreCabinets(filled(n)));
-  assert.deepEqual(runs.map((r) => r.measured.percent), [0, 1, 2, 3, 4, 6, 8]);
-  assert.deepEqual(runs.map((r) => r.outcome), ['FAIL', 'FAIL', 'BARELY', 'BARELY', 'GOOD', 'GOOD', 'GOOD']);
+  const runs = [0, 2, 3, 4, 5, 6, 8].map((n) => scoreCabinets(filled(n)));
+  assert.deepEqual(runs.map((r) => r.measured.percent), [0, 2, 3, 4, 5, 6, 8]);
+  assert.deepEqual(runs.map((r) => r.outcome), ['FAIL', 'FAIL', 'FAIL', 'BARELY', 'BARELY', 'GOOD', 'GOOD']);
   const points = runs.map((r) => r.points);
   assert.deepEqual(points, [...new Set(points)].sort((a, b) => a - b));
   assert.deepEqual([points[0], points.at(-1), scoreCabinets(filled(15)).points], [0, 100, 100]);
-  assert.equal(scoreCabinets(filled(4, { open: true })).points, points[4], 'open shelves count like closed cabinets');
+  assert.equal(scoreCabinets(filled(5, { open: true })).points, points[4], 'open shelves count like closed cabinets');
   assert.equal(scoreCabinets(filled(3, { room: 'yard' })).measured.percent, 0, 'not in a yard');
   const small = filled(1), twice = filled(1); twice.cabinets.push({ ...twice.cabinets[0] });
   assert.equal(scoreCabinets(twice).measured.percent, scoreCabinets(small).measured.percent, 'the same space counts once');

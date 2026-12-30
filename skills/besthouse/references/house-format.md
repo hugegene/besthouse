@@ -85,7 +85,8 @@ All lengths are **meters**. Complete examples: `../examples/flat-good.json`,
 ## Cleaning (written by a script, never by hand)
 
 `cleaning` stands beside `levels` and exists only for homes read from a furnished 3D model.
-`scripts/measure.mjs` writes it: `surfaces` (each with `room`, `at`, `height`, `area` in m², and
+`scripts/measure.mjs` writes it: `dust` (m² of open surface that dust can settle on, without the floor
+and the tops of the listed cabinets), `surfaces` (the bigger pieces of it, each with `room`, `at`, `height`, `area` in m², and
 `slanted` when it slopes) and `legs` (each with `room`, `at`, `size` in meters).
 
 ## Cabinets and shelves (only for a furnished 3D model)

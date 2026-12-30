@@ -1,7 +1,7 @@
 // The "dust catchers" animations: the resident hops from surface to surface with a feather
 // duster. GOOD: everything shines after a few strokes. BARELY: sneezes along and leaves half of
 // it. FAIL: one enormous sneeze, and the dust settles on everything, the resident included.
-// Played only for homes sent as a furnished 3D model, where the surfaces were counted.
+// Played only for homes sent as a furnished 3D model, where the surfaces were measured.
 
 import * as THREE from 'three';
 import { addBox, addCylinder, toWorld } from '../../../skills/besthouse/lib/model/houseScene.js';
@@ -48,16 +48,17 @@ export function createDustCatchers(ctx, scenario) {
     const a = visits[Math.max(0, k - 1)], b = visits[k];
     return { k, t, at: [lerp(a.stand[0], b.stand[0], t), lerp(a.stand[1], b.stand[1], t)], face: lerpAngle(a.face, b.face, t), hop: k > 0 && t < 1 ? Math.sin(Math.PI * t) : 0 };
   };
+  const share = `${measured.squareMeters} m²`;
   const captions = {
-    GOOD: `Only ${measured.count} surfaces to dust. Done before tea.`,
-    BARELY: `${measured.count} surfaces to dust. Half of them can wait.`,
-    FAIL: `${measured.count} surfaces to dust. The dust won.`,
+    GOOD: `Only ${share} to dust. Done before tea.`,
+    BARELY: `${share} to dust. Half of it can wait.`,
+    FAIL: `${share} to dust. The dust won.`,
   };
 
   return {
     id: scenario.id,
     title: 'DUST CATCHERS',
-    subtitle: 'every surface that has to be dusted',
+    subtitle: 'how much open surface can dust settle on?',
     outcome,
     stampAt: 0.7,
     caption: captions[outcome],
@@ -112,7 +113,7 @@ export function createDustCatchers(ctx, scenario) {
 
     drawHud(hud, u) {
       if (u < 0.08 || u > 0.72) return;
-      hud.badge(`${Math.round(measured.count * easeOut(seg(u, 0.08, 0.5)))} surfaces`, { GOOD: '#2f9e44', BARELY: '#e8890c', FAIL: '#c92a2a' }[outcome], clamp01((u - 0.08) * 12));
+      hud.badge(`${(measured.percent * easeOut(seg(u, 0.08, 0.5))).toFixed(1)}% of the floor area`, { GOOD: '#2f9e44', BARELY: '#e8890c', FAIL: '#c92a2a' }[outcome], clamp01((u - 0.08) * 12));
     },
   };
 }

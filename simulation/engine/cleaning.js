@@ -1,23 +1,24 @@
 // Two criteria about cleaning, measured only in homes sent as a furnished 3D model. The plugin measured the
-// model (skills/besthouse/lib/schema/cleaning.js); here the counts are turned into points.
+// model (skills/besthouse/lib/schema/cleaning.js); here the numbers are turned into points.
 //
-//   dust_catchers  how many exposed flat or slanted surfaces are there, apart from the floor?
-//   floor_legs     how many furniture legs stand on the floor, in the way of a cleaning robot?
+//   dust_catchers  how much open surface can dust settle on, as a percentage of the indoor floor?
+//   floor_legs     how many furniture legs stand on every 10 m² of indoor floor, in the way of a cleaning robot?
 
 import { mainLevel, polygonArea } from '../../skills/besthouse/lib/schema/geometry.js';
 import { OUTDOOR_ROOM_TYPES } from '../../skills/besthouse/lib/schema/defaults.js';
 import { bandPoints, notMeasured } from './scoring.js';
 
-export const DUST_RULES = { maxPoints: 100, good: 25, barely: 60 };
-export const LEGS_RULES = { maxPoints: 100, good: 16, barely: 40 };
-const FEWEST = 5; // fewer surfaces than this: the model has no furniture to speak of
+// `full` or less earns every point, `none` or more earns nothing.
+export const DUST_RULES = { maxPoints: 100, full: 10, good: 20, barely: 35, none: 70 }; // percent
+export const LEGS_RULES = { maxPoints: 100, full: 0, good: 2, barely: 5, none: 15 }; // legs per 10 m²
+const FEWEST = 5; // fewer surfaces and cabinets than this: the model has no furniture to speak of
 
-function fewer(base, rules, count, measured, cues) {
+function fewer(base, rules, value, measured, cues) {
   let outcome, quality;
-  if (count <= rules.good) { outcome = 'GOOD'; quality = 1 - count / rules.good; }
-  else if (count <= rules.barely) { outcome = 'BARELY'; quality = (rules.barely - count) / (rules.barely - rules.good); }
-  else { outcome = 'FAIL'; quality = (3 * rules.barely - count) / (2 * rules.barely); }
-  return { ...base, maxPoints: rules.maxPoints, outcome, points: bandPoints(rules.maxPoints, outcome, quality), measured: { count, ...measured }, cues };
+  if (value <= rules.good) { outcome = 'GOOD'; quality = (rules.good - value) / (rules.good - rules.full); }
+  else if (value <= rules.barely) { outcome = 'BARELY'; quality = (rules.barely - value) / (rules.barely - rules.good); }
+  else { outcome = 'FAIL'; quality = (rules.none - value) / (rules.none - rules.barely); }
+  return { ...base, maxPoints: rules.maxPoints, outcome, points: bandPoints(rules.maxPoints, outcome, quality), measured, cues };
 }
 export const busiest = (items) => {
   const rooms = new Map();
@@ -36,20 +37,28 @@ export function stage(house, items) {
 const inRoom = (items, room, most) => items.filter((i) => i.room === room).slice(0, most);
 
 // What was counted, or null: a floor plan, or a model without furniture to speak of.
-export const counted = (house) => (house.cleaning && house.cleaning.surfaces.length >= FEWEST ? house.cleaning : null);
+export function counted({ cleaning, cabinets }) {
+  const n = cleaning ? cleaning.surfaces.length : 0;
+  return n && n + (cabinets ? cabinets.length : 0) >= FEWEST ? cleaning : null;
+}
 const UNKNOWN = 'not measured, because only a furnished 3D model shows this';
+
+const r1 = (v) => Math.round(v * 10) / 10;
+const indoorFloor = (house) => mainLevel(house).rooms.filter((r) => !OUTDOOR_ROOM_TYPES.has(r.type)).reduce((sum, r) => sum + Math.abs(polygonArea(r.outline)), 0);
 
 export function scoreDustCatchers(house) {
   const base = { id: 'dust_catchers', title: 'Dust catchers' }, c = counted(house);
   if (!c) return notMeasured(base, DUST_RULES.maxPoints, UNKNOWN);
-  const area = Math.round(c.surfaces.reduce((sum, s) => sum + s.area, 0) * 10) / 10;
+  if (c.dust === undefined) return notMeasured(base, DUST_RULES.maxPoints, 'not measured, because this home was sent when surfaces were still counted one by one');
+  const floor = indoorFloor(house), percent = r1((100 * c.dust) / floor); // judged as it is shown
   const room = stage(house, c.surfaces);
-  return fewer(base, DUST_RULES, c.surfaces.length, { squareMeters: area, ...busiest(c.surfaces) }, { room, surfaces: inRoom(c.surfaces, room, 24) });
+  return fewer(base, DUST_RULES, percent, { percent, squareMeters: r1(c.dust), floorSquareMeters: r1(floor), room }, { room, surfaces: inRoom(c.surfaces, room, 24) });
 }
 
 export function scoreFloorLegs(house) {
   const base = { id: 'floor_legs', title: 'Legs on the floor' }, c = counted(house);
   if (!c) return notMeasured(base, LEGS_RULES.maxPoints, UNKNOWN);
-  const room = stage(house, c.legs);
-  return fewer(base, LEGS_RULES, c.legs.length, busiest(c.legs), { room, legs: inRoom(c.legs, room, 80) });
+  const room = stage(house, c.legs), floor = indoorFloor(house);
+  const perTen = r1((10 * c.legs.length) / floor); // judged as it is shown
+  return fewer(base, LEGS_RULES, perTen, { count: c.legs.length, perTen, floorSquareMeters: r1(floor), ...busiest(c.legs) }, { room, legs: inRoom(c.legs, room, 80) });
 }

@@ -27,14 +27,16 @@ not work out a score yourself. The rules are on the website's `/rules` page.
 - **Sunny laundry**: the drying rack on a balcony or in a yard, on rods outside, or right
   beside a big window; best on the east or west side.
 
-- **Dust catchers** (furnished 3D models only): closed cupboards instead of open shelves;
-  cupboards up to the ceiling; fewer small tables and ledges.
-- **Legs on the floor** (furnished 3D models only): furniture on a solid base or fixed to the
+- **Dust catchers** (furnished 3D models only): the open area dust can settle on, as a share of
+  the floor area (up to 20 % is GOOD, 10 % earns every point). Closed cabinets instead of open shelves, fewer
+  side tables and ledges. Cabinet tops do not count.
+- **Legs on the floor** (furnished 3D models only): fewer legs on every 10 m² of indoor floor (up to 2 is
+  GOOD, up to 5 is BARELY). Furniture on a solid base or fixed to the
   wall; one bench instead of several chairs.
 - **Cabinets** (furnished 3D models only): more of the home's volume as cabinets and shelves, closed
-  or open (4 % is GOOD, 8 % earns every point), such as wall units above the
-  kitchen counter, a wardrobe in every bedroom, a cabinet under the basin. Closed cabinets up
-  to the ceiling add no surface to dust; every open shelf does.
+  or open (6 % is GOOD, 8 % earns every point), such as wall units above the
+  kitchen counter, a wardrobe in every bedroom, a cabinet under the basin. Closed cabinets
+  add no area to dust; every open shelf does.
 - **Hand-wash trip** (furnished 3D models only): a drying rack close to a bathroom basin, with few
   doors on the way, such as a rack in the yard beside the bathroom. A tumble dryer does not count.
 

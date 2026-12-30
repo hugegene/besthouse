@@ -18,7 +18,7 @@ const home = (fixtures, furnished = true) => ({
     { id: 'front', at: [12, 0], width: 0.9, between: ['living', 'outside'] },
     { id: 'bath_door', at: [2, 1], width: 0.8, between: ['bath', 'living'] },
   ], windows: [], fixtures }],
-  ...(furnished ? { cleaning: { source: '3d-model', surfaces: Array.from({ length: 6 }, () => ({ room: 'living', at: [5, 1], height: 0.7, area: 0.5 })), legs: [] } } : {}),
+  ...(furnished ? { cleaning: { source: '3d-model', dust: 3, surfaces: Array.from({ length: 6 }, () => ({ room: 'living', at: [5, 1], height: 0.7, area: 0.5 })), legs: [] } } : {}),
 });
 const score = (...fixtures) => scoreHandWash(home(fixtures));
 

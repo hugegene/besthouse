@@ -438,7 +438,7 @@ test('floor plans and 3D models share one leaderboard, and assumed points are sh
   assert.equal(plain.data.scenarios.filter((s) => s.assumed).length, 4);
   assert.match((await page(`/h/${plain.data.code}`)).text, /4 of 14 criteria assumed/);
   const { id: room, outline: [at] } = house.levels[0].rooms.find((r) => r.type === 'living');
-  house.cleaning = { source: '3d-model', surfaces: Array.from({ length: 12 }, () => ({ room, at, height: 0.7, area: 0.5 })), legs: Array.from({ length: 9 }, () => ({ room, at, size: 0.05 })) };
+  house.cleaning = { source: '3d-model', dust: 6, surfaces: Array.from({ length: 12 }, () => ({ room, at, height: 0.7, area: 0.5 })), legs: Array.from({ length: 9 }, () => ({ room, at, size: 0.05 })) };
   house.cabinets = Array.from({ length: 14 }, (_, i) => ({ room, at: [at[0] + 0.6 * i, at[1]], size: [0.6, 0.6], bottom: 0, top: 0.9 }));
   const sent = await call('POST', '/api/houses', { house });
   assert.equal(sent.status, 201, 'the same layout with counts is a new entry');

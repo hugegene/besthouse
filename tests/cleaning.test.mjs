@@ -59,6 +59,15 @@ test('a solid cupboard has no legs, and only its top catches dust', () => {
   assert.deepEqual(heights(m), [2]);
 });
 
+test('the area of a table and of a thin sheet is right, and the top of a listed cabinet does not count', () => {
+  assert.ok(Math.abs(measure(table(1, 1)).cleaning.dust - 1.12) < 0.08);
+  const cupboard = box(1, 0.1, 0, 2.2, 0.7, 0.86), worktop = box(1, 0.1, 0.86, 2.2, 0.72, 0.9);
+  const withList = (list, lift = 0) => measureCleaning(Float64Array.from([shell, cupboard, worktop, table(3, 2)].flat().map((v, i) => (i % 3 === 2 ? v + lift : v))), { ...house(), cabinets: list }).cleaning.dust;
+  const listed = [{ room: 'living', at: [1.6, 0.4], size: [1.2, 0.6], bottom: 0, top: 0.86 }];
+  assert.ok(Math.abs(withList([]) - withList(listed) - 0.74) < 0.1, `${withList([])} ${withList(listed)}`);
+  assert.ok(Math.abs(withList(listed) - 1.12) < 0.08);
+});
+
 test('open shelves count one by one, and shelves behind closed doors do not', () => {
   const shelves = (closed) => [
     ...box(1, 0.1, 0, 1.02, 0.5, 1.8), ...box(1.98, 0.1, 0, 2, 0.5, 1.8), ...box(1, 0.1, 0, 2, 0.12, 1.8),
@@ -69,12 +78,13 @@ test('open shelves count one by one, and shelves behind closed doors do not', ()
   assert.deepEqual(measure(shelves(true)).found, { surfaces: 1, legs: 0 });
 });
 
-test('a slanted surface counts, a steep one does not', () => {
+test('a slanted surface counts however steep, an upright one does not', () => {
   const slope = (rise) => quad([1, 1, 0.5], [2, 1, 0.5], [2, 1.6, 0.5 + rise], [1, 1.6, 0.5 + rise]);
   const lean = measure(slope(0.6)); // 45 degrees
   assert.equal(lean.found.surfaces, 1);
   assert.equal(lean.cleaning.surfaces[0].slanted, true);
-  assert.equal(measure(slope(1.4)).found.surfaces, 0); // 67 degrees
+  for (const rise of [0.6, 1.4]) assert.ok(Math.abs(measure(slope(rise)).cleaning.dust - 0.6) < 0.07, `${rise}: ${measure(slope(rise)).cleaning.dust}`); // 45 and 67 degrees
+  assert.equal(measure(quad([1, 1, 0.5], [2, 1, 0.5], [2, 1, 1.5], [1, 1, 1.5])).cleaning.dust, 0);
 });
 
 test('rugs, wall tops and thin edges are not surfaces', () => {
@@ -92,17 +102,22 @@ test('a low bed that fills most of a small room is not taken for its floor', () 
   assert.deepEqual(heights(m), [0.5]);
 });
 
-const counted = (surfaces, legs) => ({ cleaning: {
-  source: '3d-model', surfaces: Array.from({ length: surfaces }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 0.5 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
+// each surface is 1 m² of the 32 m² of floor
+const counted = (surfaces, legs) => ({ ...house(), cleaning: {
+  source: '3d-model', dust: surfaces, surfaces: Array.from({ length: surfaces }, () => ({ room: 'living', at: [1, 1], height: 0.7, area: 1 })), legs: Array.from({ length: legs }, () => ({ room: 'living', at: [1, 1], size: 0.05 })),
 } });
 
 test('fewer surfaces and legs score higher, and what was not counted is assumed', () => {
   const both = (house) => [scoreDustCatchers(house), scoreFloorLegs(house)];
   const total = (s, l) => both(counted(s, l)).reduce((sum, x) => sum + x.points, 0);
-  for (const home of [{}, counted(2, 0)]) assert.deepEqual(both(home).map((s) => [s.outcome, s.points, s.assumed]), [['ASSUMED', 40, true], ['ASSUMED', 40, true]]);
-  assert.ok(total(10, 4) > total(30, 4) && total(30, 4) > total(80, 4) && total(80, 4) > total(80, 60));
-  assert.deepEqual(both(counted(25, 40)).map((s) => s.outcome), ['GOOD', 'BARELY']);
+  for (const home of [house(), counted(2, 0)]) assert.deepEqual(both(home).map((s) => [s.outcome, s.points, s.assumed]), [['ASSUMED', 40, true], ['ASSUMED', 40, true]]);
+  assert.ok(total(5, 4) > total(8, 4) && total(8, 4) > total(15, 4) && total(15, 4) > total(15, 60));
+  assert.deepEqual(both(counted(6, 16)).map((s) => s.outcome), ['GOOD', 'BARELY']);
   assert.equal(total(400, 400), 0);
+  const big = counted(6, 16); big.levels[0].rooms[1].outline = [[5, 0], [23, 0], [23, 4], [5, 4]];
+  assert.deepEqual([scoreFloorLegs(counted(6, 16)).measured.perTen, scoreFloorLegs(big).measured.perTen, scoreFloorLegs(big).outcome], [5, 1.7, 'GOOD'], 'the same legs in a bigger home');
+  const old = counted(6, 4); delete old.cleaning.dust;
+  assert.equal(scoreDustCatchers(old).outcome, 'ASSUMED', 'counted in the old way');
 });
 
 test('counts sent to the website must name rooms of the home and stay within limits', () => {
@@ -110,6 +125,7 @@ test('counts sent to the website must name rooms of the home and stay within lim
   const { house: kept, problems } = cleanHouse(sent);
   assert.deepEqual(problems, []);
   assert.deepEqual([kept.cleaning.surfaces.length, kept.cleaning.legs.length], [6, 4]);
+  assert.equal(kept.cleaning.dust, 6);
   sent.cleaning.legs[0].room = 'garage';
   assert.match(cleanHouse(sent).problems[0], /not a room/);
   assert.match(cleanHouse({ ...sent, ...counted(401, 0) }).problems[0], /at most 400/);

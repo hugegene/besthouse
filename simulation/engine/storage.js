@@ -11,7 +11,7 @@ import { volume, overlap } from '../../skills/besthouse/lib/schema/cabinets.js';
 import { bandPoints, notMeasured } from './scoring.js';
 import { counted, stage } from './cleaning.js';
 
-export const CABINET_RULES = { maxPoints: 100, good: 4, barely: 2, full: 8 }; // percent; `full` or more earns every point
+export const CABINET_RULES = { maxPoints: 100, good: 6, barely: 4, full: 8 }; // percent; `full` or more earns every point
 
 const r1 = (v) => Math.round(v * 10) / 10;
 
@@ -27,7 +27,7 @@ export function scoreCabinets(house) {
   // what two of them share counts once
   let filled = 0;
   list.forEach((c, i) => { filled += Math.max(0, volume(c) - list.slice(0, i).reduce((sum, other) => sum + overlap(c, other), 0)); });
-  // judged as it is shown, so that "4 %" is never BARELY
+  // judged as it is shown, so that "6 %" is never BARELY
   const percent = Math.min(100, r1((100 * filled) / home));
   let outcome, quality;
   if (percent >= R.good) { outcome = 'GOOD'; quality = (percent - R.good) / (R.full - R.good); }

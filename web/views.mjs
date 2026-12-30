@@ -314,11 +314,11 @@ export function rulesPage({ site, nonce }) {
   ];
   rows.push(
     ['dust_catchers', 'Dust catchers', DUST.maxPoints,
-      'Needs a furnished 3D model. Number of exposed flat or slanted surfaces, apart from the floor: table tops, shelves, seats, the tops of cupboards. Surfaces steeper than 60°, smaller than 10 by 10 cm, or behind closed doors do not count. Surfaces that join at the same height count as one.',
-      `up to ${DUST.good}`, `up to ${DUST.barely}`, 'more'],
+      `Needs a furnished 3D model. The open area dust can settle on, seen from above, as a percentage of the indoor floor area: beds, seats, table tops, open shelves, and everything else that does not stand straight up. The floor itself, the tops of cabinets and anything behind closed doors do not count. ${DUST.full} % or less earns every point.`,
+      `up to ${DUST.good} %`, `up to ${DUST.barely} %`, 'more'],
     ['floor_legs', 'Legs on the floor', LEGS.maxPoints,
-      'Needs a furnished 3D model. Number of furniture legs standing on the floor, each at most 15 cm wide, that a cleaning robot has to go around. A solid base, such as a cupboard standing flat on the floor, is not a leg. Yards and balconies are left out.',
-      `up to ${LEGS.good}`, `up to ${LEGS.barely}`, 'more'],
+      'Needs a furnished 3D model. Number of furniture legs standing on every 10 m² of indoor floor, each at most 15 cm wide, that a cleaning robot has to go around. A solid base, such as a cupboard standing flat on the floor, is not a leg. Yards and balconies are left out.',
+      `up to ${LEGS.good} per 10 m²`, `up to ${LEGS.barely} per 10 m²`, 'more'],
     ['cabinets', 'Cabinets', CABINETS.maxPoints,
       `Needs a furnished 3D model. The share of the home's volume that is storage: the outer size of every cabinet and shelf, closed or open (kitchen units, wardrobes, cupboards, chests of drawers, bookcases, wall shelves), divided by the floor of the indoor rooms times the ceiling height. ${CABINETS.full} % or more earns every point. Tables, beds, refrigerators and washing machines do not count, and yards and balconies are left out.`,
       `${CABINETS.good} % or more`, `${CABINETS.barely} % or more`, 'less'],

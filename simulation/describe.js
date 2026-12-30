@@ -47,9 +47,9 @@ export function describeScenario(s) {
         ? `The washing hangs ${m.nextTo === 'open air' ? 'in the open air' : `next to ${m.nextTo === 'window' ? 'a window' : 'an opening'}`} and gets ${m.hours} hours of direct sun a day.`
         : `The washing hangs ${m.metersToOpening === null ? 'in a room with no window or opening to the open air' : `${m.metersToOpening} m from the nearest window or opening`}, too far for direct sun to dry it.`;
     case 'dust_catchers':
-      return `${plural(m.count, 'surface')} to dust, ${m.squareMeters} m² together; most of them (${m.inRoom}) in "${m.room}".`;
+      return `Dust can settle on ${m.squareMeters} m² of open surfaces, ${m.percent} % of the home's ${m.floorSquareMeters} m² of floor.`;
     case 'floor_legs':
-      return m.count > 0 ? `A cleaning robot has to go around ${plural(m.count, 'leg')}; most of them (${m.inRoom}) in "${m.room}".` : 'Nothing stands on legs, so a cleaning robot only has to go around whole pieces of furniture.';
+      return m.count > 0 ? `A cleaning robot has to go around ${plural(m.count, 'leg')}, ${m.perTen} on every 10 m² of floor; most of them (${m.inRoom}) in "${m.room}".` : 'Nothing stands on legs, so a cleaning robot only has to go around whole pieces of furniture.';
     case 'cabinets':
       return m.count > 0 ? `${m.percent} % of the home's volume is storage: ${plural(m.count, 'cabinet')}${m.open ? ` and shelves (${m.open} open)` : ''}, ${m.cubicMeters} m³ in a home of ${m.homeCubicMeters} m³.` : 'No cabinets or shelves at all: everything this home owns lies around.';
     case 'hand_wash': {
