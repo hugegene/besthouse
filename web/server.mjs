@@ -266,12 +266,12 @@ export async function startWebsite({
       if ((m = /^\/api\/play\/([^/]+)$/.exec(p))) {
         const row = await visible(m[1]);
         if (!row) throw new Problem(404, 'no such home');
-        // The live replay is drawn small and tall; a video to save comes in the shape asked for
+        // The live replay is horizontal, drawn smaller than a video file; a video to save comes in the shape asked for
         // and ends with the address of the home's page.
         const shape = Object.hasOwn(VIDEO_SHAPES, url.searchParams.get('shape') || '') ? VIDEO_SHAPES[url.searchParams.get('shape')] : null;
         return json(req, res, 200, {
           house: row.house, result: row.result,
-          video: { ...VIDEO_DEFAULTS, width: shape?.[0] ?? 720, height: shape?.[1] ?? 1280, note: shape ? `${site.replace(/^https?:\/\//, '')}/h/${row.code}` : `rules ${row.result.rulesVersion}` },
+          video: { ...VIDEO_DEFAULTS, width: shape?.[0] ?? 1280, height: shape?.[1] ?? 720, note: shape ? `${site.replace(/^https?:\/\//, '')}/h/${row.code}` : `rules ${row.result.rulesVersion}` },
         }, { 'Cache-Control': 'public, max-age=300' });
       }
       if ((m = /^\/api\/houses\/([^/]+)\/house\.json$/.exec(p))) {

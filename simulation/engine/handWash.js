@@ -7,7 +7,7 @@
 // makes a home worse. A tumble dryer does not count, because hand-wash things hang to dry.
 
 import { levelWalls, mainLevel, pointInFixture, roomBeside } from '../../skills/besthouse/lib/schema/geometry.js';
-import { buildWalkGrid, cellsAround, cellsNear, spreadFrom, traceRoute } from '../../skills/besthouse/lib/schema/walk.js';
+import { buildWalkGrid, cellsAround, cellsNear, roundPath, spreadFrom, traceRoute } from '../../skills/besthouse/lib/schema/walk.js';
 import { bandPoints, notMeasured } from './scoring.js';
 import { counted } from './cleaning.js';
 
@@ -69,7 +69,8 @@ export function scoreHandWash(house) {
   else { outcome = 'FAIL'; quality = (3 * R.barelySeconds - seconds) / (2 * R.barelySeconds); }
   const r1 = (v) => Math.round(v * 10) / 10;
   return {
-    ...base, maxPoints: R.maxPoints, outcome, points: bandPoints(R.maxPoints, outcome, quality), cues: null,
+    ...base, maxPoints: R.maxPoints, outcome, points: bandPoints(R.maxPoints, outcome, quality),
+    cues: { path: roundPath(route.path.slice().reverse()), basin: { at: basin.at }, spot: { at: rack.at } }, // from the basin to the rack
     measured: { seconds: r1(seconds), meters: r1(route.meters), doors: opened.size, washedAt: basin.type, from: basin.room, to: rack.room },
   };
 }

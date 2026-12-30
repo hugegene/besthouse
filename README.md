@@ -69,7 +69,7 @@ of this code cannot change them.
 | Laundry trek | How far is it from the washing machine to the drying spot? |
 | Sunny laundry | Does the washing hang in direct sunlight, next to a window or opening? |
 
-Four more criteria are measured only in a furnished 3D model: two for cleaning, one for storage and
+Four more criteria are measured, and played in the cartoon, only for a furnished 3D model: two for cleaning, one for storage and
 one for washing by hand:
 
 | Criterion | The question |

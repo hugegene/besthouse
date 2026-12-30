@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreHandWash } from '../simulation/engine/handWash.js';
+import { scoreDustCatchers, scoreFloorLegs } from '../simulation/engine/cleaning.js';
+import { scoreCabinets } from '../simulation/engine/storage.js';
 import { describeScenario } from '../simulation/describe.js';
 
 // A bathroom beside a long room, with one door between them.
@@ -51,4 +53,16 @@ test('no rack or no basin scores zero, also with a tumble dryer; a floor plan is
   assert.match(score(near).measured.reason, /no basin/);
   const plan = scoreHandWash(home([basin, near], false));
   assert.deepEqual([plan.outcome, plan.points], ['ASSUMED', 40]);
+});
+
+test('the four criteria of a furnished 3D model can be animated, and only then', () => {
+  const four = [scoreDustCatchers, scoreFloorLegs, scoreCabinets, scoreHandWash];
+  const cabinet = { room: 'living', at: [6, 0.4], size: [1, 0.5], bottom: 0, top: 0.9 };
+  const furnished = { ...home([basin, near]), cabinets: [cabinet] };
+  const [dust, legs, cabinets, wash] = four.map((run) => run(furnished).cues);
+  assert.equal(dust.surfaces.length, 6);
+  assert.deepEqual(legs, { room: 'living', legs: [] }); // no legs: the robot still drives, in the biggest room
+  assert.deepEqual(cabinets, { room: 'living', cabinets: [cabinet] });
+  assert.ok(wash.path.length >= 2 && wash.path[0][0] < 2 && wash.path.at(-1)[0] > 2, 'from the bathroom to the living room');
+  assert.deepEqual(four.map((run) => run({ ...home([basin, near], false), cabinets: undefined }).cues), [null, null, null, null]);
 });

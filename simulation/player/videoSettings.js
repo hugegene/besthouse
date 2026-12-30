@@ -11,7 +11,7 @@ export const VIDEO_DEFAULTS = {
   fps: 30,
   introSeconds: 2.5, // the opening words over the whole home seen from above
   hook: false, // true: open on a replay of the home's worst moment instead
-  beatSeconds: 3.3, // each scenario; ten of them make a video of 40 seconds
+  beatSeconds: 3.3, // each scenario; ten of them make a video of 40 seconds, the fourteen of a furnished 3D model one of 53
   outroSeconds: 4.5, // the score card
   elevation: 70, // how steeply the camera looks down, in degrees (90 = straight down)
 };

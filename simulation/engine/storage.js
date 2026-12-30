@@ -3,7 +3,7 @@
 // (skills/besthouse/lib/schema/cabinets.js); here the count is turned into points.
 
 import { bandPoints, notMeasured } from './scoring.js';
-import { counted, busiest } from './cleaning.js';
+import { counted, busiest, stage } from './cleaning.js';
 
 export const CABINET_RULES = { maxPoints: 100, good: 12, barely: 5, full: 24 }; // `full` cabinets or more earn every point
 
@@ -17,5 +17,6 @@ export function scoreCabinets(house) {
   if (count >= R.good) { outcome = 'GOOD'; quality = (count - R.good) / (R.full - R.good); }
   else if (count >= R.barely) { outcome = 'BARELY'; quality = (count - R.barely) / (R.good - R.barely); }
   else { outcome = 'FAIL'; quality = count / R.barely; }
-  return { ...base, maxPoints: R.maxPoints, outcome, points: bandPoints(R.maxPoints, outcome, quality), measured: { count, ...busiest(house.cabinets) }, cues: null };
+  const room = stage(house, house.cabinets);
+  return { ...base, maxPoints: R.maxPoints, outcome, points: bandPoints(R.maxPoints, outcome, quality), measured: { count, ...busiest(house.cabinets) }, cues: { room, cabinets: house.cabinets.filter((c) => c.room === room).slice(0, 30) } };
 }

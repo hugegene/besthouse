@@ -3,6 +3,7 @@
 
 import { planSvg } from '../skills/besthouse/lib/schema/planSvg.js';
 import { describeScenario } from '../simulation/describe.js';
+import { videoSeconds } from '../simulation/player/videoSettings.js';
 import { RULES_VERSION, TOTAL } from '../simulation/engine/index.js';
 import { ASSUMED_SHARE } from '../simulation/engine/scoring.js';
 import { TOILET_DASH_RULES as TOILET } from '../simulation/engine/toiletDash.js';
@@ -201,7 +202,7 @@ export function housePage({ row, rank, videos, site, nonce }) {
     ${shareBar(row, site)}
   </div>
   <div class="replay">
-    <iframe src="/play/${esc(row.code)}" title="Cartoon replay of this home's ten scenarios" loading="lazy" allow="autoplay"></iframe>
+    <iframe src="/play/${esc(row.code)}" title="Cartoon replay of this home's scenarios" loading="lazy" allow="autoplay"></iframe>
   </div>
 </section>
 <section>
@@ -387,7 +388,7 @@ export function savePage({ row, site, nonce }) {
   const body = `
 <section class="text save" data-code="${esc(row.code)}" data-name="${esc(row.name)}" data-page="${esc(`${site}/h/${row.code}`)}">
   <h1>Save the video</h1>
-  <p>Your browser makes the video of <strong>${esc(row.name)}</strong> on this device: 40 seconds, with sound. Keep this page open and in front until it is done.</p>
+  <p>Your browser makes the video of <strong>${esc(row.name)}</strong> on this device: ${Math.round(videoSeconds(row.result.scenarios.filter((s) => s.cues).length))} seconds, with sound. Keep this page open and in front until it is done.</p>
   <div id="choose" class="choose">
     <button class="button" type="button" data-shape="horizontal">Horizontal<small>YouTube, Facebook, X</small></button>
     <button class="button" type="button" data-shape="vertical">Vertical<small>YouTube Shorts, Facebook Reels</small></button>

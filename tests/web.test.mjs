@@ -94,6 +94,8 @@ test('a home is scored again by the website, gets a page, and the same layout is
   const play = await call('GET', `/api/play/${sent.data.code}`, undefined, {});
   assert.equal(play.data.result.total, sent.data.total);
   assert.ok(play.data.result.scenarios.slice(0, 10).every((s) => s.cues), 'with the animation instructions');
+  assert.ok(play.data.result.scenarios.slice(10).every((s) => s.assumed && !s.cues), 'a floor plan has no animations for the criteria that need a 3D model');
+  assert.ok(play.data.video.width > play.data.video.height, 'the live replay is horizontal');
   assert.equal((await page(`/play/${sent.data.code}`)).status, 200);
 
   // what the sender is told, and what the save page loads
@@ -102,7 +104,7 @@ test('a home is scored again by the website, gets a page, and the same layout is
   assert.ok(home.text.includes(`/save/${sent.data.code}`) && home.text.includes('facebook.com/sharer') && home.text.includes('x.com/intent/post'));
   const wide = (await call('GET', `/api/play/${sent.data.code}?shape=horizontal`, undefined, {})).data.video;
   assert.deepEqual([wide.width, wide.height, wide.note.endsWith(`/h/${sent.data.code}`)], [1920, 1080, true]);
-  assert.equal((await call('GET', `/api/play/${sent.data.code}?shape=constructor`, undefined, {})).data.video.width, 720);
+  assert.equal((await call('GET', `/api/play/${sent.data.code}?shape=constructor`, undefined, {})).data.video.width, 1280);
   const save = await page(`/save/${sent.data.code}`);
   assert.equal(save.status, 200);
   assert.match(save.headers.get('content-security-policy'), /wasm-unsafe-eval/);

@@ -20,11 +20,17 @@ import { createAircon } from './gags/aircon.js';
 import { createFumes } from './gags/fumes.js';
 import { createLaundryTrek } from './gags/laundryTrek.js';
 import { createDryingSun } from './gags/dryingSun.js';
+import { createDustCatchers } from './gags/dustCatchers.js';
+import { createFloorLegs } from './gags/floorLegs.js';
+import { createCabinets } from './gags/cabinets.js';
+import { createHandWash } from './gags/handWash.js';
 
 const GAGS = {
   toilet_dash: createToiletDash, dirty_legs: createDirtyLegs, fridge_delivery: createFridgeDelivery,
   mattress_delivery: createMattressDelivery, daylight: createDaylight, sun: createSun, aircon: createAircon,
   fumes: createFumes, laundry_trek: createLaundryTrek, drying_sun: createDryingSun,
+  // measured, and so played, only when the home was sent as a furnished 3D model
+  dust_catchers: createDustCatchers, floor_legs: createFloorLegs, cabinets: createCabinets, hand_wash: createHandWash,
 };
 
 // The parts of the picture the 3D action must stay inside, in screen units from -1 to 1.
